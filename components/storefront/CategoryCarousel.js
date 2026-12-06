@@ -52,23 +52,31 @@ function IconArrow({ direction = "right", className = "h-5 w-5" }) {
 
 function buildItems(categories) {
   if (Array.isArray(categories) && categories.length) {
-    return categories.map((category) => ({
-      id: category._id,
-      name: category.name,
-      image: category.image || category.collection?.image || "",
-      href:
-        category.href ||
-        (category.collection
-          ? `/collections/${category.collection.slug}`
-          : `/shop?q=${encodeURIComponent(category.name)}`),
-      emoji: "",
-    }));
+    return categories.map((category) => {
+      const customImage = category.image || "";
+      const fallbackImage = category.fallbackImage || category.collection?.image || "";
+      return {
+        id: category._id,
+        name: category.name,
+        image: customImage,
+        fallbackImage,
+        cropped: !customImage && Boolean(fallbackImage),
+        href:
+          category.href ||
+          (category.collection
+            ? `/collections/${category.collection.slug}`
+            : `/shop?q=${encodeURIComponent(category.name)}`),
+        emoji: "",
+      };
+    });
   }
 
   return FALLBACK_CATEGORIES.map((category) => ({
     id: category.label,
     name: category.label,
     image: "",
+    fallbackImage: "",
+    cropped: false,
     href: `/shop?q=${encodeURIComponent(category.query)}`,
     emoji: category.emoji,
   }));
@@ -182,37 +190,46 @@ export default function CategoryCarousel({ categories = [] }) {
             style={{ scrollBehavior: "smooth" }}
           >
             <div className="flex gap-4 sm:gap-5 lg:gap-6">
-              {items.map((item) => (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  className="category-card group flex shrink-0 flex-col"
-                >
-                  <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-white transition duration-200 group-hover:-translate-y-1">
-                    {item.image ? (
-                      <div className="relative h-full w-full">
+              {items.map((item) => {
+                const displayImage = item.image || item.fallbackImage;
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    className="category-card group flex shrink-0 flex-col"
+                  >
+                    <div
+                      className={`relative h-28 w-full transition duration-200 group-hover:-translate-y-1 sm:h-32 lg:h-[150px] ${
+                        item.cropped ? "overflow-hidden rounded-2xl bg-slate-50" : ""
+                      }`}
+                    >
+                      {displayImage ? (
                         <Image
-                          src={item.image}
+                          src={displayImage}
                           alt={item.name}
                           fill
                           sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 160px"
-                          className="object-contain p-2 sm:p-3"
+                          className={
+                            item.cropped
+                              ? "object-cover"
+                              : "object-contain object-bottom p-0.5"
+                          }
                         />
-                      </div>
-                    ) : (
-                      <span
-                        className="text-[52px] leading-none sm:text-[58px]"
-                        aria-hidden="true"
-                      >
-                        {item.emoji || "🧸"}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-3 px-1 text-center text-[13px] font-bold uppercase leading-snug tracking-wide text-[#1b1b3a] transition-colors group-hover:text-toy-purple sm:text-sm">
-                    {item.name}
-                  </p>
-                </Link>
-              ))}
+                      ) : (
+                        <span
+                          className="grid h-full place-items-center text-[52px] leading-none sm:text-[58px]"
+                          aria-hidden="true"
+                        >
+                          {item.emoji || "🧸"}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-2.5 px-0.5 text-center text-[13px] font-extrabold uppercase leading-tight tracking-[0.02em] text-[#1b1b3a] transition-colors group-hover:text-toy-purple sm:text-sm">
+                      {item.name}
+                    </p>
+                  </Link>
+                );
+              })}
             </div>
           </div>
 
