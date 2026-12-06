@@ -11,12 +11,12 @@ export default function CartView() {
   const settings = useSettings();
 
   if (!ready) {
-    return <div className="mx-auto max-w-7xl px-4 py-20 text-center text-sm text-slate-500">Loading your cart…</div>;
+    return <div className="font-cart mx-auto max-w-7xl px-4 py-20 text-center text-sm text-slate-500">Loading your cart…</div>;
   }
 
   if (!items.length) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+      <div className="font-cart mx-auto max-w-2xl px-4 py-20 text-center">
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-amber-100 text-4xl">🛒</div>
         <h1 className="mt-5 text-3xl font-black text-slate-900">Your cart is empty</h1>
         <p className="mt-2 text-slate-500">Let&apos;s find a toy that sparks something great.</p>
@@ -31,7 +31,7 @@ export default function CartView() {
   const total = subtotal + shipping;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="font-cart mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-amber-600">Your bag</p>
@@ -57,7 +57,7 @@ export default function CartView() {
               <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <Link href={`/product/${item.slug}`} className="line-clamp-2 font-bold text-slate-900 hover:text-amber-600">
+                    <Link href={`/product/${item.slug}`} className="line-clamp-2 font-normal text-slate-900 hover:text-amber-600">
                       {item.name}
                     </Link>
                     <p className="mt-1 text-sm text-slate-500">{formatPrice(item.price)} each</p>

@@ -91,7 +91,7 @@ export default function AddToCartButton({ product, compact = false, className = 
       className={`${base} ${
         added
           ? "bg-emerald-600 text-white"
-          : "bg-toy-purple text-white shadow-[0_6px_16px_-8px_rgba(114,50,220,0.8)] transition hover:bg-[#5f24bd] active:scale-[0.98] disabled:cursor-wait disabled:hover:bg-toy-purple disabled:active:scale-100"
+          : "animate-cart-shake bg-toy-purple text-white shadow-[0_6px_16px_-8px_rgba(114,50,220,0.8)] transition hover:bg-[#5f24bd] active:scale-[0.98] disabled:cursor-wait disabled:hover:bg-toy-purple disabled:active:scale-100"
       } ${className}`}
     >
       {loading ? (

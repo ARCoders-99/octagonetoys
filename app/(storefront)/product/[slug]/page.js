@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/storefront/ProductCard";
@@ -256,6 +257,25 @@ export default async function ProductDetailPage({ params }) {
                     {review.comment && (
                       <p className="mt-1 text-sm leading-6 text-slate-600">{review.comment}</p>
                     )}
+                    {review.imageUrl ? (
+                      <a
+                        href={review.imageUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 block w-fit"
+                        aria-label={`Open review photo by ${review.authorName}`}
+                      >
+                        <div className="relative h-24 w-24 overflow-hidden rounded-xl border border-slate-200 bg-slate-50 sm:h-28 sm:w-28">
+                          <Image
+                            src={review.imageUrl}
+                            alt={`Review photo by ${review.authorName}`}
+                            fill
+                            sizes="112px"
+                            className="object-cover"
+                          />
+                        </div>
+                      </a>
+                    ) : null}
                   </article>
                 ))
               )}

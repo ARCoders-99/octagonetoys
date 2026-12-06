@@ -86,7 +86,7 @@ export default function ProductActions({ product }) {
         </span>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3">
         <button
           type="button"
           onClick={() => add(false)}
@@ -97,7 +97,7 @@ export default function ProductActions({ product }) {
               ? "cursor-not-allowed bg-slate-100 text-slate-400"
               : added
                 ? "bg-emerald-600 text-white"
-                : "bg-toy-purple text-white shadow-[0_8px_20px_-10px_rgba(114,50,220,0.8)] hover:bg-[#5f24bd] active:scale-[0.99] disabled:cursor-wait disabled:hover:bg-toy-purple disabled:active:scale-100"
+                : "animate-cart-shake bg-toy-purple text-white shadow-[0_8px_20px_-10px_rgba(114,50,220,0.8)] hover:bg-[#5f24bd] active:scale-[0.99] disabled:cursor-wait disabled:hover:bg-toy-purple disabled:active:scale-100"
           }`}
         >
           {loading ? (
@@ -116,7 +116,7 @@ export default function ProductActions({ product }) {
           type="button"
           onClick={() => add(true)}
           disabled={outOfStock || loading}
-          className="rounded-full border-2 border-toy-purple bg-purple-50 px-5 py-3.5 text-xs font-black uppercase tracking-wide text-toy-purple transition hover:bg-purple-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-400"
+          className="rounded-full bg-brand-500 px-5 py-3.5 text-xs font-black uppercase tracking-wide text-ink-900 shadow-[0_8px_20px_-10px_rgba(245,158,11,0.9)] transition hover:bg-brand-400 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 disabled:shadow-none disabled:active:scale-100"
         >
           Buy it now
         </button>

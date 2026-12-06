@@ -82,7 +82,7 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
-        className={`absolute right-0 top-0 z-10 flex h-full w-full max-w-[430px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out ${
+        className={`font-cart absolute right-0 top-0 z-10 flex h-full w-full max-w-[430px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out ${
           drawerOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -166,7 +166,7 @@ export default function CartDrawer() {
                       <Link
                         href={`/product/${item.slug}`}
                         onClick={closeCart}
-                        className="line-clamp-2 text-sm font-bold leading-snug text-slate-900 transition hover:text-toy-purple"
+                        className="line-clamp-2 text-sm font-normal leading-snug text-slate-900 transition hover:text-toy-purple"
                       >
                         {item.name}
                       </Link>

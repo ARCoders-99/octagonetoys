@@ -6,6 +6,34 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/providers/CartProvider";
 
+const ANNOUNCEMENTS = [
+  { before: "Free ", word: "Delivery", after: " on Orders Above Rs. 3,999", color: "#4ade80" },
+  { before: "", word: "Trusted", after: " by Thousands of Pakistani Families", color: "#fbd04e" },
+  { before: "Easy Return & ", word: "Exchange", after: "", color: "#ff3f7f" },
+];
+
+function AnnouncementGroup({ hidden = false }) {
+  return (
+    <div
+      className="announcement-marquee__group announcement-text"
+      aria-hidden={hidden || undefined}
+    >
+      {ANNOUNCEMENTS.map((message) => (
+        <span key={message.word} className="inline-flex shrink-0 items-center gap-3">
+          <span aria-hidden="true" style={{ color: message.color }}>
+            •
+          </span>
+          <span>
+            {message.before}
+            <span style={{ color: message.color }}>{message.word}</span>
+            {message.after}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function BrandMark({ className = "", priority = false }) {
   return (
     <Image
@@ -20,36 +48,44 @@ function BrandMark({ className = "", priority = false }) {
   );
 }
 
-function IconSearch() {
+function IconSearch({ className = "h-7 w-7" }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
       <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+      <path d="m16.5 16.5 4.5 4.5" strokeLinecap="round" />
     </svg>
   );
 }
 
 function IconUser() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
-      <circle cx="12" cy="8" r="3.6" />
-      <path d="M4.5 20c.8-3.6 3.9-5.6 7.5-5.6s6.7 2 7.5 5.6" strokeLinecap="round" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-7 w-7">
+      <circle cx="12" cy="7.5" r="3.8" />
+      <path
+        d="M4.5 20v-2.2a4.8 4.8 0 0 1 4.8-4.8h5.4a4.8 4.8 0 0 1 4.8 4.8V20H4.5Z"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
-function IconBag() {
+function IconCart() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
-      <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" strokeLinejoin="round" />
-      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" strokeLinecap="round" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-7 w-7">
+      <path
+        d="M3.5 3.5h2l2.3 10.7a1.7 1.7 0 0 0 1.7 1.3h8a1.7 1.7 0 0 0 1.7-1.3L21 7H6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="9.5" cy="20" r="1.4" />
+      <circle cx="18" cy="20" r="1.4" />
     </svg>
   );
 }
 
 function IconMenu() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-6 w-6">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-7 w-7">
       <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
     </svg>
   );
@@ -57,7 +93,7 @@ function IconMenu() {
 
 function IconClose() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-5 w-5">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-6 w-6">
       <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
     </svg>
   );
@@ -113,21 +149,18 @@ export default function Header({ collections = [] }) {
     <>
       <header className="sticky top-0 z-40 bg-white">
         {/* Announcement bar */}
-        <div className="bg-toy-purple text-white">
-          <div className="mx-auto flex h-9 max-w-[1400px] items-center justify-center gap-8 px-4 text-[11px] font-semibold tracking-wide sm:justify-between sm:px-6 lg:px-8">
-            <p className="truncate">Free Delivery on Orders Above Rs. 3,999</p>
-            <p className="hidden md:block">Trusted by Thousands of Pakistani Families</p>
-            <p className="hidden lg:block">Easy Return &amp; Exchange</p>
-          </div>
+        <div className="announcement-marquee bg-toy-purple text-white" aria-label="Store announcements">
+          <AnnouncementGroup />
+          <AnnouncementGroup hidden />
         </div>
 
         {/* Main header */}
         <div className="border-b border-slate-200">
-          <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:h-[72px] sm:px-6 lg:px-8">
+          <div className="mx-auto flex h-[72px] max-w-[1400px] items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-slate-800 transition hover:bg-slate-100 lg:hidden"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-slate-800 transition hover:bg-slate-100 sm:h-12 sm:w-12 lg:hidden"
               aria-label="Open menu"
               aria-expanded={mobileOpen}
             >
@@ -135,7 +168,7 @@ export default function Header({ collections = [] }) {
             </button>
 
             <Link href="/" className="shrink-0" aria-label="Octagonetoys home">
-              <BrandMark className="h-14" priority />
+              <BrandMark className="h-16 sm:h-[68px]" priority />
             </Link>
 
             <nav
@@ -151,7 +184,7 @@ export default function Header({ collections = [] }) {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`rounded-full px-3.5 py-2 text-[16px] font-bold transition ${
+                    className={`rounded-full px-3.5 py-2 text-[15px] font-bold transition ${
                       active
                         ? "bg-amber-50 text-toy-orange"
                         : "text-slate-700 hover:bg-slate-50 hover:text-toy-orange"
@@ -167,7 +200,7 @@ export default function Header({ collections = [] }) {
               <button
                 type="button"
                 onClick={() => setSearchOpen((open) => !open)}
-                className="grid h-10 w-10 place-items-center rounded-full text-slate-800 transition hover:bg-slate-100"
+                className="grid h-11 w-11 place-items-center rounded-full text-slate-800 transition hover:bg-slate-100 sm:h-12 sm:w-12"
                 aria-label="Search products"
                 aria-expanded={searchOpen}
               >
@@ -176,7 +209,7 @@ export default function Header({ collections = [] }) {
 
               <Link
                 href="/account"
-                className="grid h-10 w-10 place-items-center rounded-full text-slate-800 transition hover:bg-slate-100"
+                className="grid h-11 w-11 place-items-center rounded-full text-slate-800 transition hover:bg-slate-100 sm:h-12 sm:w-12"
                 aria-label="My account"
               >
                 <IconUser />
@@ -185,11 +218,11 @@ export default function Header({ collections = [] }) {
               <button
                 type="button"
                 onClick={openCart}
-                className="relative grid h-10 w-10 place-items-center rounded-full text-slate-800 transition hover:bg-slate-100"
+                className="relative grid h-11 w-11 place-items-center rounded-full text-slate-800 transition hover:bg-slate-100 sm:h-12 sm:w-12"
                 aria-label={`Open cart, ${count} items`}
               >
-                <IconBag />
-                <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-toy-orange px-1 text-[10px] font-black leading-none text-white">
+                <IconCart />
+                <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[#ff5a1f] px-1 text-[11px] font-black leading-none text-white ring-2 ring-white">
                   {count > 99 ? "99+" : count}
                 </span>
               </button>
@@ -204,7 +237,7 @@ export default function Header({ collections = [] }) {
                 method="get"
                 className="mx-auto flex max-w-[1400px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8"
               >
-                <IconSearch />
+                <IconSearch className="h-5 w-5 text-slate-500" />
                 <input
                   name="q"
                   autoFocus
@@ -244,12 +277,12 @@ export default function Header({ collections = [] }) {
         >
           <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <Link href="/" onClick={() => setMobileOpen(false)} aria-label="Octagonetoys home">
-              <BrandMark className="h-10" />
+              <BrandMark className="h-12" />
             </Link>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
-              className="grid h-9 w-9 place-items-center rounded-full text-slate-700 hover:bg-slate-100"
+              className="grid h-10 w-10 place-items-center rounded-full text-slate-700 hover:bg-slate-100"
               aria-label="Close menu"
             >
               <IconClose />

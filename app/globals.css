@@ -94,6 +94,22 @@ h6.font-sans {
   font-family: var(--font-poppins), sans-serif;
 }
 
+/* Cart surfaces use the requested Poppins stack (overrides global heading/button fonts). */
+.font-cart,
+.font-cart h1,
+.font-cart h2,
+.font-cart h3,
+.font-cart h4,
+.font-cart h5,
+.font-cart h6,
+.font-cart button,
+.font-cart input,
+.font-cart select,
+.font-cart textarea,
+.font-cart a {
+  font-family: Poppins, sans-serif, serif;
+}
+
 /* Hide scrollbars on horizontal carousels while keeping them swipeable. */
 .no-scrollbar {
   -ms-overflow-style: none;
@@ -102,6 +118,61 @@ h6.font-sans {
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* Category carousel cards fill exactly one page width (2 / 4 / 8 per view). */
+.category-card {
+  width: calc((100% - 1rem) / 2);
+}
+
+@media (min-width: 640px) {
+  .category-card {
+    width: calc((100% - 3.75rem) / 4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .category-card {
+    width: calc((100% - 10.5rem) / 8);
+  }
+}
+
+/* Announcement bar: continuous marquee with exact typography. */
+.announcement-marquee {
+  display: flex;
+  overflow: hidden;
+}
+
+.announcement-marquee__group {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 100%;
+  align-items: center;
+  justify-content: space-around;
+  gap: 2rem;
+  padding: 0.5rem 1rem;
+  white-space: nowrap;
+  animation: announcement-marquee 28s linear infinite;
+}
+
+.announcement-text {
+  font-family: Poppins, sans-serif, sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 22.4px;
+  letter-spacing: normal;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+@keyframes announcement-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
 }
 
 /* Gentle floating animation for promo badges. */
@@ -117,6 +188,49 @@ h6.font-sans {
 
 .animate-float {
   animation: float-y 4s ease-in-out infinite;
+}
+
+/* Quick attention shake on add-to-cart buttons, repeated every 5 seconds. */
+@keyframes add-to-cart-shake {
+  0%,
+  8%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  1% {
+    translate: -6px 0;
+    rotate: -2deg;
+  }
+  2% {
+    translate: 6px 0;
+    rotate: 2deg;
+  }
+  3% {
+    translate: -5px 0;
+    rotate: -1.8deg;
+  }
+  4% {
+    translate: 5px 0;
+    rotate: 1.8deg;
+  }
+  5% {
+    translate: -4px 0;
+    rotate: -1.4deg;
+  }
+  6% {
+    translate: 4px 0;
+    rotate: 1.4deg;
+  }
+  7% {
+    translate: -2px 0;
+    rotate: -0.8deg;
+  }
+}
+
+.animate-cart-shake {
+  animation: add-to-cart-shake 5s ease-in-out infinite;
+  transform-origin: center;
 }
 
 /* Hero slider progress: fills over the 4s a slide stays visible. */
@@ -141,6 +255,22 @@ h6.font-sans {
 
   .animate-float {
     animation: none;
+  }
+
+  .animate-cart-shake {
+    animation: none;
+  }
+
+  .announcement-marquee__group {
+    animation: none;
+  }
+
+  .announcement-marquee {
+    overflow-x: auto;
+  }
+
+  .announcement-marquee__group[aria-hidden="true"] {
+    display: none;
   }
 
   .hero-progress-bar {

@@ -29,7 +29,7 @@ export default async function HomePage() {
     const result = await Promise.all([
       getFeaturedProducts(8),
       getNewArrivals(8),
-      getActiveCollections({ limit: 8 }),
+      getActiveCollections({ limit: 8, imageOnly: true }),
     ]);
     featured = result[0];
     arrivals = result[1];
@@ -80,7 +80,7 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 justify-items-center gap-x-4 gap-y-8 sm:grid-cols-4">
+        <div className="mt-8 grid grid-cols-[repeat(2,auto)] justify-center justify-items-center gap-x-4 gap-y-8 sm:grid-cols-[repeat(4,auto)] sm:gap-x-6 sm:gap-y-10">
           {AGE_BUCKETS.map((bucket) => (
             <Link
               key={bucket.value}

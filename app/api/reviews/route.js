@@ -8,6 +8,7 @@ import Product from "@/lib/models/Product";
 import { getOptionalAuthPayload } from "@/lib/middleware/auth";
 import { jsonOk, jsonError, handleApiError, isValidObjectId } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rateLimit";
+import { uploadImage } from "@/lib/server/cloudinary";
 
 export async function GET(request) {
   try {
@@ -44,8 +45,22 @@ export async function POST(request) {
   try {
     await connect();
 
-    const body = await request.json().catch(() => null);
-    if (!body) return jsonError("Invalid request body", 400);
+    const contentType = request.headers.get("content-type") || "";
+    let body = {};
+    let imageFile = null;
+
+    if (contentType.includes("multipart/form-data")) {
+      const formData = await request.formData().catch(() => null);
+      if (!formData) return jsonError("Invalid request body", 400);
+      body = Object.fromEntries(formData.entries());
+      const maybeImage = formData.get("image");
+      if (maybeImage && typeof maybeImage !== "string" && Number(maybeImage.size || 0) > 0) {
+        imageFile = maybeImage;
+      }
+    } else {
+      body = await request.json().catch(() => null);
+      if (!body) return jsonError("Invalid request body", 400);
+    }
 
     const productId = String(body.productId || "");
     if (!isValidObjectId(productId)) {
@@ -78,6 +93,14 @@ export async function POST(request) {
       return jsonError("Please enter a valid email address", 400);
     }
 
+    let imageUrl = "";
+    let imagePublicId = "";
+    if (imageFile) {
+      const uploaded = await uploadImage(imageFile, "octagonetoys/reviews");
+      imageUrl = uploaded.url || "";
+      imagePublicId = uploaded.publicId || "";
+    }
+
     const review = await Review.create({
       productId: product._id,
       userId: session?.id && isValidObjectId(session.id) ? session.id : null,
@@ -86,6 +109,8 @@ export async function POST(request) {
       rating,
       title: String(body.title || "").trim().slice(0, 120),
       comment: String(body.comment || "").trim().slice(0, 2000),
+      imageUrl,
+      imagePublicId,
       isApproved: false,
     });
 

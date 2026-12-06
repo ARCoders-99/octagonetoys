@@ -1,16 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 
 export default function ReviewForm({ productId }) {
   const [rating, setRating] = useState(5);
   const [form, setForm] = useState({ name: "", email: "", title: "", comment: "" });
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
   const [status, setStatus] = useState({ type: "", message: "" });
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview("");
+      return undefined;
+    }
+    const url = URL.createObjectURL(imageFile);
+    setImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile]);
 
   const update = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) {
+      setImageFile(null);
+      return;
+    }
+    setImageFile(file);
+  };
+
+  const removeImage = () => {
+    setImageFile(null);
+    setImagePreview("");
   };
 
   const submit = async (event) => {
@@ -19,10 +46,18 @@ export default function ReviewForm({ productId }) {
     setStatus({ type: "", message: "" });
 
     try {
+      const formData = new FormData();
+      formData.append("productId", productId);
+      formData.append("rating", String(rating));
+      formData.append("name", form.name);
+      formData.append("email", form.email);
+      formData.append("title", form.title);
+      formData.append("comment", form.comment);
+      if (imageFile) formData.append("image", imageFile);
+
       const response = await fetch("/api/reviews", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId, rating, ...form }),
+        body: formData,
       });
       const data = await response.json();
 
@@ -34,6 +69,9 @@ export default function ReviewForm({ productId }) {
       });
       setForm({ name: "", email: "", title: "", comment: "" });
       setRating(5);
+      setImageFile(null);
+      setImagePreview("");
+      event.target.reset();
     } catch (error) {
       setStatus({ type: "error", message: error.message });
     } finally {
@@ -124,6 +162,38 @@ export default function ReviewForm({ productId }) {
           placeholder="What did you like? Was it durable and safe?"
         />
       </label>
+
+      <div className="mt-3">
+        <span className="mb-1 block text-sm font-semibold text-slate-700">Add a photo (optional)</span>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+          <label className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-600 transition hover:border-toy-orange hover:bg-amber-50 sm:w-auto">
+            <input
+              type="file"
+              name="image"
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              onChange={handleImageChange}
+              className="sr-only"
+            />
+            {imageFile ? "Change photo" : "Choose photo"}
+          </label>
+
+          {imagePreview ? (
+            <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <Image src={imagePreview} alt="Review preview" fill sizes="96px" className="object-cover" />
+              <button
+                type="button"
+                onClick={removeImage}
+                aria-label="Remove selected image"
+                className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/65 text-xs font-bold text-white transition hover:bg-black"
+              >
+                ×
+              </button>
+            </div>
+          ) : (
+            <p className="text-xs text-slate-500 sm:pt-3">JPG, PNG, WebP or AVIF. Max 5 MB.</p>
+          )}
+        </div>
+      </div>
 
       <button
         type="submit"
