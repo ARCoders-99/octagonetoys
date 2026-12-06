@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: "▦", exact: true },
   { href: "/admin/products", label: "Products", icon: "🏷️" },
   { href: "/admin/collections", label: "Collections", icon: "🗂️" },
+  { href: "/admin/categories", label: "Categories", icon: "🎠" },
   { href: "/admin/inventory", label: "Inventory", icon: "📦" },
   { href: "/admin/orders", label: "Orders", icon: "🧾" },
   { href: "/admin/customers", label: "Customers", icon: "👥" },

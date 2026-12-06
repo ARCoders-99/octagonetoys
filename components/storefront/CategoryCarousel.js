@@ -2,30 +2,30 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-// Category cards. Add an `image` URL to any entry and it replaces the emoji.
-const CATEGORIES = [
-  { label: "Toy Guns", query: "toy gun", emoji: "🔫", tint: "#FFF7ED" },
-  { label: "Potty Chairs", query: "potty chair", emoji: "🪑", tint: "#F5F3FF" },
-  { label: "Shopping Carts", query: "shopping cart", emoji: "🛒", tint: "#FFFBEB" },
-  { label: "Basketball", query: "basketball", emoji: "🏀", tint: "#FFF7ED" },
-  { label: "Rockers", query: "rocker", emoji: "🐎", tint: "#F5F3FF" },
-  { label: "Rocking Chairs", query: "rocking chair", emoji: "🪑", tint: "#FFFBEB" },
-  { label: "Bather", query: "bather", emoji: "🛁", tint: "#F0F9FF" },
-  { label: "Learning Boards", query: "learning board", emoji: "📒", tint: "#F5F3FF" },
-  { label: "Teddy Bears", query: "teddy bear", emoji: "🧸", tint: "#FFF7ED" },
-  { label: "RC Cars", query: "rc car", emoji: "🚗", tint: "#F5F3FF" },
-  { label: "Puzzles", query: "puzzle", emoji: "🧩", tint: "#FFFBEB" },
-  { label: "Building Blocks", query: "building block", emoji: "🧱", tint: "#FFF7ED" },
-  { label: "Space Toys", query: "space toy", emoji: "🚀", tint: "#F5F3FF" },
-  { label: "Arts & Crafts", query: "arts crafts", emoji: "🎨", tint: "#FFFBEB" },
-  { label: "Science Kits", query: "science kit", emoji: "🔬", tint: "#F0F9FF" },
-  { label: "Dollhouses", query: "dollhouse", emoji: "🏠", tint: "#FFF7ED" },
-  { label: "Board Games", query: "board game", emoji: "🎲", tint: "#F5F3FF" },
-  { label: "Outdoor Play", query: "outdoor play", emoji: "🪁", tint: "#FFFBEB" },
-  { label: "Robots", query: "robot", emoji: "🤖", tint: "#F0F9FF" },
-  { label: "Baby Toys", query: "baby toy", emoji: "👶", tint: "#FFF7ED" },
+// Fallback cards used only when the admin has not created any categories yet.
+const FALLBACK_CATEGORIES = [
+  { label: "Toy Guns", query: "toy gun", emoji: "🔫" },
+  { label: "Potty Chairs", query: "potty chair", emoji: "🪑" },
+  { label: "Shopping Carts", query: "shopping cart", emoji: "🛒" },
+  { label: "Basketball", query: "basketball", emoji: "🏀" },
+  { label: "Rockers", query: "rocker", emoji: "🐎" },
+  { label: "Rocking Chairs", query: "rocking chair", emoji: "🪑" },
+  { label: "Bather", query: "bather", emoji: "🛁" },
+  { label: "Learning Boards", query: "learning board", emoji: "📒" },
+  { label: "Teddy Bears", query: "teddy bear", emoji: "🧸" },
+  { label: "RC Cars", query: "rc car", emoji: "🚗" },
+  { label: "Puzzles", query: "puzzle", emoji: "🧩" },
+  { label: "Building Blocks", query: "building block", emoji: "🧱" },
+  { label: "Space Toys", query: "space toy", emoji: "🚀" },
+  { label: "Arts & Crafts", query: "arts crafts", emoji: "🎨" },
+  { label: "Science Kits", query: "science kit", emoji: "🔬" },
+  { label: "Dollhouses", query: "dollhouse", emoji: "🏠" },
+  { label: "Board Games", query: "board game", emoji: "🎲" },
+  { label: "Outdoor Play", query: "outdoor play", emoji: "🪁" },
+  { label: "Robots", query: "robot", emoji: "🤖" },
+  { label: "Baby Toys", query: "baby toy", emoji: "👶" },
 ];
 
 const PER_PAGE = { sm: 2, md: 4, lg: 8 };
@@ -50,14 +50,39 @@ function IconArrow({ direction = "right", className = "h-5 w-5" }) {
   );
 }
 
-export default function CategoryCarousel() {
+function buildItems(categories) {
+  if (Array.isArray(categories) && categories.length) {
+    return categories.map((category) => ({
+      id: category._id,
+      name: category.name,
+      image: category.image || category.collection?.image || "",
+      href:
+        category.href ||
+        (category.collection
+          ? `/collections/${category.collection.slug}`
+          : `/shop?q=${encodeURIComponent(category.name)}`),
+      emoji: "",
+    }));
+  }
+
+  return FALLBACK_CATEGORIES.map((category) => ({
+    id: category.label,
+    name: category.label,
+    image: "",
+    href: `/shop?q=${encodeURIComponent(category.query)}`,
+    emoji: category.emoji,
+  }));
+}
+
+export default function CategoryCarousel({ categories = [] }) {
   const trackRef = useRef(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
   const [perPage, setPerPage] = useState(PER_PAGE.lg);
   const [currentPage, setCurrentPage] = useState(0);
 
-  const totalPages = Math.ceil(CATEGORIES.length / perPage);
+  const items = useMemo(() => buildItems(categories), [categories]);
+  const totalPages = Math.ceil(items.length / perPage);
 
   const updatePerPage = useCallback(() => {
     const w = window.innerWidth;
@@ -75,10 +100,10 @@ export default function CategoryCarousel() {
     const firstCard = track.querySelector("a");
     const gap = parseFloat(getComputedStyle(track).columnGap || "0") || 16;
     const cardWidth = (firstCard?.getBoundingClientRect().width || 190) + gap;
-    const pages = Math.max(1, Math.ceil(CATEGORIES.length / perPage));
+    const pages = Math.max(1, Math.ceil(items.length / perPage));
     const page = Math.min(pages - 1, Math.max(0, Math.round(track.scrollLeft / (cardWidth * perPage))));
     setCurrentPage(page);
-  }, [perPage]);
+  }, [items.length, perPage]);
 
   useEffect(() => {
     updatePerPage();
@@ -157,24 +182,21 @@ export default function CategoryCarousel() {
             style={{ scrollBehavior: "smooth" }}
           >
             <div className="flex gap-4 sm:gap-5 lg:gap-6">
-              {CATEGORIES.map((category) => (
+              {items.map((item) => (
                 <Link
-                  key={category.label}
-                  href={`/shop?q=${encodeURIComponent(category.query)}`}
+                  key={item.id}
+                  href={item.href}
                   className="category-card group flex shrink-0 flex-col"
                 >
-                  <div
-                    className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 group-hover:-translate-y-1 group-hover:border-purple-200 group-hover:shadow-md"
-                    style={{ backgroundColor: category.tint || "#F8FAFC" }}
-                  >
-                    {category.image ? (
-                      <div className="relative h-full w-full p-4">
+                  <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-white transition duration-200 group-hover:-translate-y-1">
+                    {item.image ? (
+                      <div className="relative h-full w-full">
                         <Image
-                          src={category.image}
-                          alt={category.label}
+                          src={item.image}
+                          alt={item.name}
                           fill
-                          sizes="(max-width: 640px) 150px, (max-width: 1024px) 168px, 180px"
-                          className="object-contain p-4"
+                          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 160px"
+                          className="object-contain p-2 sm:p-3"
                         />
                       </div>
                     ) : (
@@ -182,12 +204,12 @@ export default function CategoryCarousel() {
                         className="text-[52px] leading-none sm:text-[58px]"
                         aria-hidden="true"
                       >
-                        {category.emoji}
+                        {item.emoji || "🧸"}
                       </span>
                     )}
                   </div>
-                  <p className="mt-3 px-1 text-center text-[14px] font-bold leading-snug text-slate-800 transition-colors group-hover:text-toy-purple sm:text-[15px]">
-                    {category.label}
+                  <p className="mt-3 px-1 text-center text-[13px] font-bold uppercase leading-snug tracking-wide text-[#1b1b3a] transition-colors group-hover:text-toy-purple sm:text-sm">
+                    {item.name}
                   </p>
                 </Link>
               ))}

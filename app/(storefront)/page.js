@@ -4,7 +4,7 @@ import ProductCard from "@/components/storefront/ProductCard";
 import CategoryCarousel from "@/components/storefront/CategoryCarousel";
 import HeroSlider from "@/components/storefront/HeroSlider";
 import WelcomeSection from "@/components/storefront/WelcomeSection";
-import { getActiveCollections, getFeaturedProducts, getNewArrivals } from "@/lib/server/data";
+import { getActiveCollections, getFeaturedProducts, getNewArrivals, getStorefrontCategories } from "@/lib/server/data";
 
 export const dynamic = "force-dynamic";
 
@@ -25,16 +25,19 @@ export default async function HomePage() {
   let featured = [];
   let arrivals = [];
   let collections = [];
+  let categories = [];
 
   try {
     const result = await Promise.all([
       getFeaturedProducts(8),
       getNewArrivals(8),
       getActiveCollections({ limit: 8, imageOnly: true }),
+      getStorefrontCategories({ limit: 30 }),
     ]);
     featured = result[0];
     arrivals = result[1];
     collections = result[2];
+    categories = result[3];
   } catch (error) {
     console.error("Home page data error:", error.message);
   }
@@ -65,7 +68,7 @@ export default async function HomePage() {
   return (
     <div>
       {/* ── Explore categories ─────────────────────────────────────────── */}
-      <CategoryCarousel />
+      <CategoryCarousel categories={categories} />
 
       {/* ── Hero slider ─────────────────────────────────────────────────── */}
       <HeroSlider slides={heroSlides} />
