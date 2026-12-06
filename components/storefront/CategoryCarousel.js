@@ -128,7 +128,7 @@ export default function CategoryCarousel() {
   );
 
   return (
-    <section className="bg-white py-16 sm:py-20 lg:py-24">
+    <section className="bg-white pb-8 pt-8 sm:pb-10 sm:pt-10 lg:pb-12 lg:pt-12">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         <div className="mb-10 text-center sm:mb-14">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">

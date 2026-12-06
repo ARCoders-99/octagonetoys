@@ -197,13 +197,13 @@ export default function Footer({ collections = [], settings = DEFAULT_STORE_SETT
           </div>
 
           <div>
-            <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white">
+            <h3 className="text-sm font-black uppercase tracking-[0.18em] text-white">
               Customer Care – Help
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-white/80">
               {HELP_LINKS.map(([label, href]) => (
                 <li key={href}>
-                  <Link href={href} className="transition hover:text-white">
+                  <Link href={href} className="transition hover:text-white hover:underline">
                     {label}
                   </Link>
                 </li>
@@ -212,12 +212,12 @@ export default function Footer({ collections = [], settings = DEFAULT_STORE_SETT
           </div>
 
           <div>
-            <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white">Contact us</h3>
+            <h3 className="text-sm font-black uppercase tracking-[0.18em] text-white">Contact us</h3>
             <ul className="mt-4 space-y-3 text-sm text-white/80">
               <li>
                 <a
                   href={`mailto:${settings.storeEmail}`}
-                  className="flex items-start gap-2.5 transition hover:text-white"
+                  className="flex items-start gap-2.5 transition hover:text-white hover:underline"
                 >
                   <MailIcon />
                   <span className="break-all">{settings.storeEmail}</span>
@@ -226,7 +226,7 @@ export default function Footer({ collections = [], settings = DEFAULT_STORE_SETT
               <li>
                 <a
                   href={`tel:${String(settings.storePhone).replace(/[^\d+]/g, "")}`}
-                  className="flex items-start gap-2.5 transition hover:text-white"
+                  className="flex items-start gap-2.5 transition hover:text-white hover:underline"
                 >
                   <PhoneIcon />
                   <span>{settings.storePhone}</span>
@@ -251,11 +251,11 @@ export default function Footer({ collections = [], settings = DEFAULT_STORE_SETT
           </div>
 
           <div>
-            <h3 className="text-xs font-black uppercase tracking-[0.18em] text-white">About us</h3>
+            <h3 className="text-sm font-black uppercase tracking-[0.18em] text-white">About us</h3>
             <ul className="mt-4 space-y-2.5 text-sm text-white/80">
               {ABOUT_LINKS.map(([label, href]) => (
                 <li key={href}>
-                  <Link href={href} className="transition hover:text-white">
+                  <Link href={href} className="transition hover:text-white hover:underline">
                     {label}
                   </Link>
                 </li>
@@ -264,7 +264,7 @@ export default function Footer({ collections = [], settings = DEFAULT_STORE_SETT
                 <li key={collection._id}>
                   <Link
                     href={`/collections/${collection.slug}`}
-                    className="transition hover:text-white"
+                    className="transition hover:text-white hover:underline"
                   >
                     {collection.name}
                   </Link>

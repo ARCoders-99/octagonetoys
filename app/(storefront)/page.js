@@ -3,6 +3,7 @@ import Link from "next/link";
 import ProductCard from "@/components/storefront/ProductCard";
 import CategoryCarousel from "@/components/storefront/CategoryCarousel";
 import HeroSlider from "@/components/storefront/HeroSlider";
+import WelcomeSection from "@/components/storefront/WelcomeSection";
 import { getActiveCollections, getFeaturedProducts, getNewArrivals } from "@/lib/server/data";
 
 export const dynamic = "force-dynamic";
@@ -72,8 +73,11 @@ export default async function HomePage() {
       {/* ── Shop by age ─────────────────────────────────────────────────── */}
       <section className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
         <div className="text-center">
-          <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-            Shop by Age
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
+            Age wise toys
+          </span>
+          <h2 className="mt-4 text-2xl font-black tracking-tight text-[#1b1b3a] sm:text-3xl">
+            Shop by <span className="text-[#ff3f7f]">Age</span>
           </h2>
           <p className="mt-2 text-sm italic text-slate-500">
             Every toy, perfectly matched to your child&apos;s stage
@@ -109,8 +113,11 @@ export default async function HomePage() {
         <section className="bg-amber-50/40">
           <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
             <div className="text-center">
-              <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-                Check What Arrived Today
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
+                New arrivals
+              </span>
+              <h2 className="mt-4 text-2xl font-black tracking-tight text-[#1b1b3a] sm:text-3xl">
+                Check What <span className="text-[#ff3f7f]">Arrived</span> Today
               </h2>
               <p className="mt-2 text-sm italic text-slate-500">
                 Little Luxuries That Make Every Day Better
@@ -141,8 +148,11 @@ export default async function HomePage() {
       {collections.length > 0 && (
         <section className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="flex flex-col items-center text-center">
-            <h2 className="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-              Explore All Our Collections
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
+              All collections
+            </span>
+            <h2 className="mt-4 text-2xl font-black tracking-tight text-[#1b1b3a] sm:text-3xl">
+              Explore All Our <span className="text-[#ff3f7f]">Collections</span>
             </h2>
             <p className="mt-2 text-sm italic text-slate-500">Discover A World Of Toy</p>
           </div>
@@ -190,7 +200,7 @@ export default async function HomePage() {
               href="/collections"
               className="inline-flex items-center gap-2 rounded-full bg-toy-orange px-7 py-4 text-xs font-black uppercase tracking-[0.14em] text-white shadow-md shadow-amber-200 transition hover:bg-amber-600"
             >
-              View all
+              View All Our Collections
               <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -204,7 +214,7 @@ export default async function HomePage() {
             <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/80">
               Can&apos;t decide?
             </p>
-            <h2 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">
+            <h2 className="mt-1 font-sans text-2xl font-bold tracking-tight sm:text-3xl">
               We&apos;ll help you pick the perfect gift.
             </h2>
             <p className="mt-1 max-w-xl text-sm text-white/85">
@@ -222,32 +232,7 @@ export default async function HomePage() {
       </section>
 
       {/* ── Welcome to Octagonetoys ─────────────────────────────────────── */}
-      <section className="bg-white py-16 sm:py-20 lg:py-24">
-        <div className="mx-auto max-w-[1000px] px-5 text-center sm:px-6 lg:px-8">
-          <Image
-            src="/brand/logo.png"
-            alt="Octagonetoys"
-            width={640}
-            height={643}
-            className="mx-auto h-20 w-auto object-contain sm:h-24 lg:h-28"
-          />
-
-          <h2 className="mt-9 text-[28px] font-black leading-[1.15] tracking-tight text-slate-900 sm:mt-12 sm:text-4xl lg:text-[46px]">
-            Welcome to <span className="text-toy-purple">OctagoneToys</span> – Your Destination for{" "}
-            <span className="text-toy-purple">Fun, Learning &amp; Quality Toys</span>
-          </h2>
-
-          <div className="mx-auto mt-6 h-1 w-16 rounded-full bg-toy-purple" />
-
-          <p className="mx-auto mt-6 max-w-[900px] text-sm font-medium leading-7 text-slate-600 sm:text-base sm:leading-8">
-            Welcome to OctagoneToys, your destination for discovering exciting toys for kids of all
-            ages. Explore a variety of toys designed to encourage creativity, imagination, learning,
-            and endless fun. From entertaining playtime essentials to educational toys, we make it
-            easy to find something special for every little one. Discover your next favourite toy at
-            OctagoneToys!
-          </p>
-        </div>
-      </section>
+      <WelcomeSection />
     </div>
   );
 }

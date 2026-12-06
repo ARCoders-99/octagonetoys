@@ -54,7 +54,7 @@ export default function HeroSlider({ slides = [] }) {
 
   return (
     <section
-      className="mt-5 sm:mt-7"
+      className="mt-0"
       aria-roledescription="carousel"
       aria-label="Featured collections"
     >
