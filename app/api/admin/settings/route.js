@@ -71,6 +71,8 @@ export const PUT = withAdminAuth(async (req) => {
         shippingFee,
         freeShippingThreshold,
         socialLinks,
+        announcementStyle:
+          body.announcementStyle === "marquee" ? "marquee" : "capsule",
       },
       req.admin?.email || ""
     );

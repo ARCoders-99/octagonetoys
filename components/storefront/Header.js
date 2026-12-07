@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/providers/CartProvider";
+import { useSettings } from "@/components/providers/SettingsProvider";
 
 const ANNOUNCEMENTS = [
   { before: "Free ", word: "Delivery", after: " on Orders Above Rs. 3,999", color: "#4ade80" },
@@ -30,6 +31,41 @@ function AnnouncementGroup({ hidden = false }) {
           </span>
         </span>
       ))}
+    </div>
+  );
+}
+
+function IconTruck() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      className="h-3.5 w-3.5 sm:h-4 sm:w-4"
+      aria-hidden="true"
+    >
+      <path d="M3 6h11v9H3z" strokeLinejoin="round" />
+      <path d="M14 9h4l3 3v3h-7z" strokeLinejoin="round" />
+      <circle cx="7" cy="17.5" r="1.6" />
+      <circle cx="17.5" cy="17.5" r="1.6" />
+    </svg>
+  );
+}
+
+function CapsuleAnnouncement() {
+  return (
+    <div className="px-2 pb-2 pt-2 sm:px-4 sm:pb-2.5 sm:pt-2.5">
+      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-full bg-[#7232dc] px-3 py-2 text-white sm:flex-nowrap sm:gap-x-3 sm:px-8 sm:py-2.5">
+        <p className="text-center text-[11px] font-bold leading-tight sm:text-[14px]">
+          Pay via <span style={{ color: "#4ade80" }}>Easypaisa</span> or{" "}
+          <span style={{ color: "#fbd04e" }}>Bank Transfer</span>
+        </p>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#ff3f7f] px-3 py-1 text-[10px] font-black uppercase leading-none tracking-[0.08em] text-white sm:px-4 sm:py-1.5 sm:text-[11px]">
+          <IconTruck />
+          Free Shipping
+        </span>
+      </div>
     </div>
   );
 }
@@ -124,10 +160,12 @@ const AGE_LINKS = [
 
 export default function Header({ collections = [] }) {
   const { count, openCart } = useCart();
+  const settings = useSettings();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const featuredCollections = collections.slice(0, 8);
+  const announcementStyle = settings?.announcementStyle === "marquee" ? "marquee" : "capsule";
 
   // Close the drawer whenever the route changes.
   useEffect(() => {
@@ -148,11 +186,20 @@ export default function Header({ collections = [] }) {
   return (
     <>
       <header className="sticky top-0 z-40 bg-white">
-        {/* Announcement bar */}
-        <div className="announcement-marquee bg-toy-purple text-white" aria-label="Store announcements">
-          <AnnouncementGroup />
-          <AnnouncementGroup hidden />
-        </div>
+        {/* Announcement bar — admin picks one style in Settings */}
+        {announcementStyle === "marquee" ? (
+          <div
+            className="announcement-marquee bg-toy-purple text-white"
+            aria-label="Store announcements"
+          >
+            <AnnouncementGroup />
+            <AnnouncementGroup hidden />
+          </div>
+        ) : (
+          <div className="bg-white" aria-label="Store announcements">
+            <CapsuleAnnouncement />
+          </div>
+        )}
 
         {/* Main header */}
         <div className="border-b border-slate-200">

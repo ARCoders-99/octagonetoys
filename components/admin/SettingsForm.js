@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { ANNOUNCEMENT_STYLE_OPTIONS } from "@/lib/constants";
 import {
   Card,
   ErrorBanner,
@@ -28,6 +29,7 @@ const EMPTY = {
   shippingFeeRupees: "",
   freeShippingThresholdRupees: "",
   socialLinks: { instagram: "", facebook: "", youtube: "", tiktok: "" },
+  announcementStyle: "capsule",
 };
 
 const rupees = (paisa) => String(Math.round(Number(paisa) || 0) / 100);
@@ -62,6 +64,7 @@ export default function SettingsForm() {
             youtube: settings.socialLinks?.youtube || "",
             tiktok: settings.socialLinks?.tiktok || "",
           },
+          announcementStyle: settings.announcementStyle === "marquee" ? "marquee" : "capsule",
         });
       } catch (requestError) {
         if (active) setError(requestError.message);
@@ -106,6 +109,7 @@ export default function SettingsForm() {
           shippingFee: paisa(form.shippingFeeRupees),
           freeShippingThreshold: paisa(form.freeShippingThresholdRupees),
           socialLinks: form.socialLinks,
+          announcementStyle: form.announcementStyle,
         }),
       });
 
@@ -173,6 +177,38 @@ export default function SettingsForm() {
           <Field label="Address" className="sm:col-span-2">
             <input name="storeAddress" value={form.storeAddress} onChange={update} className={inputClass} />
           </Field>
+        </div>
+      </Card>
+
+      <Card>
+        <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">
+          Storefront announcement
+        </h2>
+        <p className="mt-1 text-xs text-slate-500">
+          Choose the sticky bar shown at the top of every page. Only one is shown at a time.
+        </p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {ANNOUNCEMENT_STYLE_OPTIONS.map((option) => {
+            const active = form.announcementStyle === option.value;
+            return (
+              <label
+                key={option.value}
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition ${
+                  active ? "border-brand-500 bg-brand-50" : "border-slate-200 hover:border-slate-300"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="announcementStyle"
+                  value={option.value}
+                  checked={active}
+                  onChange={update}
+                  className="mt-1 h-4 w-4"
+                />
+                <span className="text-sm font-bold text-ink-900">{option.label}</span>
+              </label>
+            );
+          })}
         </div>
       </Card>
 

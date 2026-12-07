@@ -61,3 +61,16 @@ test("normalizeSettings merges social links one network at a time", () => {
   assert.equal(settings.socialLinks.youtube, DEFAULT_STORE_SETTINGS.socialLinks.youtube);
   assert.equal(settings.socialLinks.facebook, DEFAULT_STORE_SETTINGS.socialLinks.facebook);
 });
+
+test("normalizeSettings defaults the announcement style to capsule", () => {
+  assert.equal(DEFAULT_STORE_SETTINGS.announcementStyle, "capsule");
+  assert.equal(normalizeSettings({}).announcementStyle, "capsule");
+  assert.equal(normalizeSettings({ announcementStyle: "nonsense" }).announcementStyle, "capsule");
+});
+
+test("normalizeSettings keeps the marquee announcement style", () => {
+  assert.equal(
+    normalizeSettings({ announcementStyle: "marquee" }).announcementStyle,
+    "marquee"
+  );
+});
