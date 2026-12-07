@@ -39,6 +39,7 @@ export default function SettingsForm() {
   const [form, setForm] = useState(EMPTY);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [announcementSaving, setAnnouncementSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -91,6 +92,74 @@ export default function SettingsForm() {
     }));
   };
 
+  const buildPayload = (source) => ({
+    storeName: source.storeName,
+    storeEmail: source.storeEmail,
+    storePhone: source.storePhone,
+    whatsappNumber: source.whatsappNumber,
+    storeAddress: source.storeAddress,
+    shippingFee: paisa(source.shippingFeeRupees),
+    freeShippingThreshold: paisa(source.freeShippingThresholdRupees),
+    socialLinks: source.socialLinks,
+    announcementStyle: source.announcementStyle === "marquee" ? "marquee" : "capsule",
+  });
+
+  const applySaved = (settings) => {
+    setForm((current) => ({
+      ...current,
+      storeName: settings.storeName ?? current.storeName,
+      storeEmail: settings.storeEmail ?? current.storeEmail,
+      storePhone: settings.storePhone ?? current.storePhone,
+      whatsappNumber: settings.whatsappNumber ?? current.whatsappNumber,
+      storeAddress: settings.storeAddress ?? current.storeAddress,
+      shippingFeeRupees: rupees(settings.shippingFee),
+      freeShippingThresholdRupees: rupees(settings.freeShippingThreshold),
+      socialLinks: {
+        instagram: settings.socialLinks?.instagram || "",
+        facebook: settings.socialLinks?.facebook || "",
+        youtube: settings.socialLinks?.youtube || "",
+        tiktok: settings.socialLinks?.tiktok || "",
+      },
+      announcementStyle: settings.announcementStyle === "marquee" ? "marquee" : "capsule",
+    }));
+  };
+
+  const saveSettings = async (payload, successMessage) => {
+    const data = await adminFetch("/api/admin/settings", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
+    applySaved(data.settings || {});
+    setSuccess(successMessage);
+    window.setTimeout(() => setSuccess(""), 4000);
+    return data.settings;
+  };
+
+  const updateAnnouncement = async (event) => {
+    const nextStyle = event.target.value === "marquee" ? "marquee" : "capsule";
+    const previous = form.announcementStyle;
+    const nextForm = { ...form, announcementStyle: nextStyle };
+
+    setForm(nextForm);
+    setAnnouncementSaving(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      await saveSettings(
+        buildPayload(nextForm),
+        nextStyle === "marquee"
+          ? "Announcement switched to sliding text. Refresh the storefront to see it."
+          : "Announcement switched to capsule bar. Refresh the storefront to see it."
+      );
+    } catch (requestError) {
+      setForm((current) => ({ ...current, announcementStyle: previous }));
+      setError(requestError.message);
+    } finally {
+      setAnnouncementSaving(false);
+    }
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     setSaving(true);
@@ -98,29 +167,10 @@ export default function SettingsForm() {
     setSuccess("");
 
     try {
-      const data = await adminFetch("/api/admin/settings", {
-        method: "PUT",
-        body: JSON.stringify({
-          storeName: form.storeName,
-          storeEmail: form.storeEmail,
-          storePhone: form.storePhone,
-          whatsappNumber: form.whatsappNumber,
-          storeAddress: form.storeAddress,
-          shippingFee: paisa(form.shippingFeeRupees),
-          freeShippingThreshold: paisa(form.freeShippingThresholdRupees),
-          socialLinks: form.socialLinks,
-          announcementStyle: form.announcementStyle,
-        }),
-      });
-
-      const settings = data.settings || {};
-      setForm((current) => ({
-        ...current,
-        shippingFeeRupees: rupees(settings.shippingFee),
-        freeShippingThresholdRupees: rupees(settings.freeShippingThreshold),
-      }));
-      setSuccess("Settings saved. Storefront pages will use the new values on the next request.");
-      window.setTimeout(() => setSuccess(""), 4000);
+      await saveSettings(
+        buildPayload(form),
+        "Settings saved. Storefront pages will use the new values on the next request."
+      );
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -181,12 +231,22 @@ export default function SettingsForm() {
       </Card>
 
       <Card>
-        <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">
-          Storefront announcement
-        </h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Choose the sticky bar shown at the top of every page. Only one is shown at a time.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">
+              Storefront announcement
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Choose the sticky bar shown at the top of every page. Only one is shown at a time.
+              This saves immediately.
+            </p>
+          </div>
+          {announcementSaving && (
+            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+              Saving…
+            </span>
+          )}
+        </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {ANNOUNCEMENT_STYLE_OPTIONS.map((option) => {
             const active = form.announcementStyle === option.value;
@@ -195,21 +255,32 @@ export default function SettingsForm() {
                 key={option.value}
                 className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition ${
                   active ? "border-brand-500 bg-brand-50" : "border-slate-200 hover:border-slate-300"
-                }`}
+                } ${announcementSaving || saving ? "opacity-70" : ""}`}
               >
                 <input
                   type="radio"
                   name="announcementStyle"
                   value={option.value}
                   checked={active}
-                  onChange={update}
+                  onChange={updateAnnouncement}
+                  disabled={announcementSaving || saving || loading}
                   className="mt-1 h-4 w-4"
                 />
-                <span className="text-sm font-bold text-ink-900">{option.label}</span>
+                <span>
+                  <span className="block text-sm font-bold text-ink-900">{option.label}</span>
+                  {active && !announcementSaving && (
+                    <span className="mt-0.5 block text-[11px] font-semibold text-brand-700">
+                      Active on storefront
+                    </span>
+                  )}
+                </span>
               </label>
             );
           })}
         </div>
+        <p className="mt-3 text-xs text-slate-500">
+          After switching, refresh the storefront page to see the change.
+        </p>
       </Card>
 
       <Card>
