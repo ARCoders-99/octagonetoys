@@ -58,12 +58,13 @@ function CapsuleAnnouncement() {
     <div className="px-2 pb-2 pt-2 sm:px-4 sm:pb-2.5 sm:pt-2.5">
       <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-full bg-[#7232dc] px-3 py-2 text-white sm:flex-nowrap sm:gap-x-3 sm:px-8 sm:py-2.5">
         <p className="text-center text-[11px] font-bold leading-tight sm:text-[14px]">
-          Pay via <span style={{ color: "#4ade80" }}>Easypaisa</span> or{" "}
-          <span style={{ color: "#fbd04e" }}>Bank Transfer</span>
+          Pay via <span style={{ color: "#ff3f7f" }}>JazzCash</span>,{" "}
+          <span style={{ color: "#4ade80" }}>Easypaisa</span> or{" "}
+          <span className="font-bold text-white">Bank Transfer</span> and get
         </p>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#ff3f7f] px-3 py-1 text-[10px] font-black uppercase leading-none tracking-[0.08em] text-white sm:px-4 sm:py-1.5 sm:text-[11px]">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#fbd04e] px-3 py-1 text-[10px] font-black uppercase leading-none tracking-[0.08em] text-[#1b1b3a] sm:px-4 sm:py-1.5 sm:text-[11px]">
           <IconTruck />
-          Free Shipping
+          Free Delivery
         </span>
       </div>
     </div>
