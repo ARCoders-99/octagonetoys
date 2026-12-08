@@ -133,7 +133,7 @@ export default async function PolicyPage({ params }) {
       <div className="mt-10 flex flex-wrap gap-3 border-t border-slate-200 pt-7">
         <Link
           href="/contact"
-          className="inline-flex rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white transition hover:bg-amber-600"
+          className="inline-flex rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep"
         >
           Contact support
         </Link>

@@ -218,7 +218,7 @@ export default function CategoryCarousel({ categories = [] }) {
             onClick={() => scrollByPage("left")}
             disabled={atStart}
             aria-label="Previous categories"
-            className="absolute left-0 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-toy-orange text-white shadow-lg transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-40 sm:grid sm:h-12 sm:w-12"
+            className="absolute left-0 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-toy-orange text-white shadow-lg transition hover:bg-toy-orange-deep disabled:cursor-not-allowed disabled:opacity-40 sm:grid sm:h-12 sm:w-12"
           >
             <IconArrow direction="left" className="h-5 w-5" />
           </button>
@@ -276,7 +276,7 @@ export default function CategoryCarousel({ categories = [] }) {
             onClick={() => scrollByPage("right")}
             disabled={atEnd}
             aria-label="Next categories"
-            className="absolute right-0 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-toy-orange text-white shadow-lg transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-40 sm:grid sm:h-12 sm:w-12"
+            className="absolute right-0 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-toy-orange text-white shadow-lg transition hover:bg-toy-orange-deep disabled:cursor-not-allowed disabled:opacity-40 sm:grid sm:h-12 sm:w-12"
           >
             <IconArrow direction="right" className="h-5 w-5" />
           </button>

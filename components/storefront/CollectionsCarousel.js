@@ -22,10 +22,13 @@ function Chevron({ direction = "right" }) {
 }
 
 const arrowClass =
-  "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-toy-purple hover:text-white disabled:cursor-not-allowed disabled:opacity-30 sm:h-10 sm:w-10";
+  "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-toy-orange hover:text-white disabled:cursor-not-allowed disabled:opacity-30 sm:h-10 sm:w-10";
 
-// One collection per swipe on phones, two on tablets. Desktop turns the row
-// into a static three-column grid, so the dots and arrows are hidden there.
+// At most twelve collections are surfaced on the home page. Phones show them
+// as a static two-per-row grid, tablets get the swipeable carousel and desktop
+// turns the row into a static three-column grid (dots and arrows hidden there).
+const MAX_COLLECTIONS = 12;
+
 function visibleCountForWidth(width) {
   if (width >= 1024) return 0;
   return width >= 640 ? 2 : 1;
@@ -39,7 +42,8 @@ export default function CollectionsCarousel({ collections = [] }) {
   const [index, setIndex] = useState(0);
   const [edges, setEdges] = useState({ start: true, end: false });
 
-  const maxIndex = Math.max(0, collections.length - visible);
+  const items = collections.slice(0, MAX_COLLECTIONS);
+  const maxIndex = Math.max(0, items.length - visible);
   const totalDots = visible > 0 ? maxIndex + 1 : 0;
 
   // Measure the distance between the starts of two consecutive cards so the
@@ -167,21 +171,21 @@ export default function CollectionsCarousel({ collections = [] }) {
       <div
         ref={trackRef}
         onScroll={syncIndex}
-        className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0"
+        className="no-scrollbar grid grid-cols-2 gap-3 sm:flex sm:snap-x sm:snap-mandatory sm:gap-4 sm:overflow-x-auto sm:pb-3 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0"
       >
-        {collections.map((collection) => (
+        {items.map((collection) => (
           <Link
             key={collection._id}
             href={`/collections/${collection.slug}`}
             data-collection-card
-            className="group relative block aspect-[4/3] w-[280px] shrink-0 snap-start overflow-hidden rounded-3xl bg-slate-100 sm:w-[calc((100%_-_1rem)/2)] lg:w-auto lg:shrink"
+            className="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100 sm:w-[calc((100%_-_1rem)/2)] sm:shrink-0 sm:snap-start sm:rounded-3xl lg:w-auto lg:shrink"
           >
             {collection.image ? (
               <Image
                 src={collection.image}
                 alt={collection.name}
                 fill
-                sizes="(max-width: 640px) 300px, 520px"
+                sizes="(max-width: 640px) 50vw, 520px"
                 className="object-cover transition duration-500 group-hover:scale-105"
               />
             ) : (
@@ -189,16 +193,16 @@ export default function CollectionsCarousel({ collections = [] }) {
             )}
             <div className="absolute inset-0 bg-slate-950/55" />
 
-            <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-3 p-5 sm:p-6">
+            <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-2 p-3 sm:gap-3 sm:p-6">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-toy-yellow">
+                <p className="text-[8px] font-black uppercase tracking-[0.14em] text-toy-yellow sm:text-[10px] sm:tracking-[0.2em]">
                   {collection.productCount} {collection.productCount === 1 ? "toy" : "toys"}
                 </p>
-                <h3 className="mt-1 text-xl font-black uppercase leading-tight tracking-tight text-white sm:text-2xl font-sans">
+                <h3 className="mt-0.5 text-[13px] font-black uppercase leading-tight tracking-tight text-white sm:mt-1 sm:text-2xl font-sans">
                   {collection.name}
                 </h3>
               </div>
-              <span className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-amber-600 transition group-hover:bg-toy-orange group-hover:text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[8px] font-black uppercase tracking-[0.08em] text-amber-600 transition group-hover:bg-toy-orange group-hover:text-white sm:gap-2 sm:px-5 sm:py-2.5 sm:text-[10px] sm:tracking-[0.12em]">
                 Shop now
                 <span aria-hidden="true">→</span>
               </span>
@@ -208,7 +212,7 @@ export default function CollectionsCarousel({ collections = [] }) {
       </div>
 
       {totalDots > 1 && (
-        <div className="mt-5 flex items-center justify-center gap-3 sm:mt-6 lg:hidden">
+        <div className="mt-5 hidden items-center justify-center gap-3 sm:mt-6 sm:flex lg:hidden">
           <button
             type="button"
             onClick={() => scrollByStep(-1)}

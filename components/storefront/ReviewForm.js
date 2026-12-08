@@ -198,7 +198,7 @@ export default function ReviewForm({ productId }) {
       <button
         type="submit"
         disabled={saving}
-        className="mt-4 rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 disabled:opacity-60"
+        className="mt-4 rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep disabled:opacity-60"
       >
         {saving ? "Submitting…" : "Submit review"}
       </button>

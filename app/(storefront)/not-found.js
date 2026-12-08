@@ -23,7 +23,7 @@ export default function StorefrontNotFound() {
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         <Link
           href="/shop"
-          className="rounded-xl bg-ink-900 px-6 py-3 text-sm font-black text-white transition hover:bg-ink-800"
+          className="rounded-xl bg-toy-orange px-6 py-3 text-sm font-black text-white transition hover:bg-toy-orange-deep"
         >
           Browse all toys
         </Link>

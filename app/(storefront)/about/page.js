@@ -59,7 +59,7 @@ export default function AboutPage() {
             <div className="mt-7 flex flex-wrap gap-3">
               <Link
                 href="/shop"
-                className="rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white transition hover:bg-amber-600"
+                className="rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep"
               >
                 Shop toys
               </Link>

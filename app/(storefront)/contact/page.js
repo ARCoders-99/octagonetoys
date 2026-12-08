@@ -155,7 +155,7 @@ export default async function ContactPage() {
         <div className="mt-4 flex flex-wrap gap-2 sm:mt-0">
           <Link
             href="/policies/returns-policy"
-            className="rounded-full bg-toy-orange px-5 py-2.5 text-[11px] font-black uppercase tracking-wide text-white transition hover:bg-amber-600"
+            className="rounded-full bg-toy-orange px-5 py-2.5 text-[11px] font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep"
           >
             Returns policy
           </Link>

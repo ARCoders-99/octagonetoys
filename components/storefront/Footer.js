@@ -169,7 +169,7 @@ export default function Footer({ collections = [], settings = DEFAULT_STORE_SETT
       </section>
 
       {/* ── Main footer ───────────────────────────────────────────────── */}
-      <div className="bg-[#470b7d] text-white">
+      <div className="bg-[#470b7d] pb-[calc(78px_+_env(safe-area-inset-bottom))] text-white lg:pb-0">
         <div className="mx-auto grid max-w-[1400px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
           <div className="lg:col-span-1">
             <Link href="/" className="inline-block" aria-label="Octagonetoys home">

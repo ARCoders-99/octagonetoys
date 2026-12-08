@@ -98,7 +98,7 @@ export default function HeroSlider({ slides = [] }) {
                 <Link
                   href={slide.href}
                   tabIndex={slideIndex === index ? 0 : -1}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-toy-orange px-7 py-3 text-xs font-black uppercase tracking-[0.12em] text-white shadow-lg shadow-amber-900/30 transition hover:bg-amber-600"
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-toy-orange px-7 py-3 text-xs font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep"
                 >
                   Shop the collection
                   <span aria-hidden="true">→</span>

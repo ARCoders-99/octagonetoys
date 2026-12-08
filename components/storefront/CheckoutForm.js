@@ -149,7 +149,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
         <p className="mt-2 text-slate-500">Add a toy before heading to checkout.</p>
         <Link
           href="/shop"
-          className="mt-6 inline-flex rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white shadow-md shadow-amber-200 transition hover:bg-amber-600"
+          className="mt-6 inline-flex rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep"
         >
           Browse toys
         </Link>
@@ -399,7 +399,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   type="button"
                   onClick={applyDiscount}
                   disabled={checkingDiscount}
-                  className="rounded-full bg-toy-purple px-4 py-2.5 text-xs font-black uppercase tracking-wide text-white transition hover:bg-violet-700 disabled:opacity-60"
+                  className="rounded-full bg-toy-orange px-4 py-2.5 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep disabled:opacity-60"
                 >
                   {checkingDiscount ? "…" : "Apply"}
                 </button>
@@ -454,7 +454,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
           <button
             type="submit"
             disabled={submitting}
-            className="mt-4 w-full rounded-full bg-toy-orange px-5 py-3.5 text-xs font-black uppercase tracking-wide text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-4 w-full rounded-full bg-toy-orange px-5 py-3.5 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? "Placing order…" : `Place order · ${formatPrice(total)}`}
           </button>

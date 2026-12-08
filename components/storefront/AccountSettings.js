@@ -256,7 +256,7 @@ export default function AccountSettings({ user, initialAddresses = [] }) {
           <button
             type="submit"
             disabled={profileState.saving}
-            className="mt-4 rounded-full bg-toy-orange px-5 py-2.5 text-[11px] font-black uppercase tracking-wide text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-4 rounded-full bg-toy-orange px-5 py-2.5 text-[11px] font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep disabled:cursor-not-allowed disabled:opacity-60"
           >
             {profileState.saving ? "Saving…" : "Save details"}
           </button>
@@ -334,7 +334,7 @@ export default function AccountSettings({ user, initialAddresses = [] }) {
             <button
               type="button"
               onClick={startNew}
-              className="rounded-full bg-toy-purple px-5 py-2.5 text-[11px] font-black uppercase tracking-wide text-white shadow-md shadow-violet-200 transition hover:bg-violet-700"
+              className="rounded-full bg-toy-orange px-5 py-2.5 text-[11px] font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep"
             >
               Add address
             </button>
@@ -505,7 +505,7 @@ export default function AccountSettings({ user, initialAddresses = [] }) {
               <button
                 type="submit"
                 disabled={addressState.saving}
-                className="rounded-full bg-toy-orange px-5 py-2.5 text-[11px] font-black uppercase tracking-wide text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-full bg-toy-orange px-5 py-2.5 text-[11px] font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {addressState.saving ? "Saving…" : "Save address"}
               </button>

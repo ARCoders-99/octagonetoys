@@ -96,12 +96,12 @@ function CapsuleAnnouncement() {
 function BrandMark({ className = "", priority = false }) {
   return (
     <Image
-      src="/brand/logo.png"
+      src="/brand/logo-header.png"
       alt="Octagonetoys"
-      width={640}
-      height={643}
+      width={1214}
+      height={1040}
       priority={priority}
-      sizes="96px"
+      sizes="(max-width: 640px) 96px, 140px"
       className={`w-auto object-contain ${className}`}
     />
   );
@@ -256,7 +256,7 @@ export default function Header({ collections = [] }) {
               className="absolute left-1/2 top-1/2 shrink-0 -translate-x-1/2 -translate-y-1/2 lg:static lg:translate-x-0 lg:translate-y-0"
               aria-label="Octagonetoys home"
             >
-              <BrandMark className="h-12 sm:h-[68px]" priority />
+              <BrandMark className="h-14 sm:h-[68px]" priority />
             </Link>
 
             <nav
@@ -334,7 +334,7 @@ export default function Header({ collections = [] }) {
                 />
                 <button
                   type="submit"
-                  className="rounded-full bg-toy-orange px-5 py-2 text-xs font-black uppercase tracking-wide text-white transition hover:bg-amber-600"
+                  className="rounded-full bg-toy-orange px-5 py-2 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep"
                 >
                   Search
                 </button>

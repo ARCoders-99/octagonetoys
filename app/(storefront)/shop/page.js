@@ -113,7 +113,7 @@ export default async function ShopPage({ searchParams }) {
           </select>
           <button
             type="submit"
-            className="rounded-xl bg-ink-900 px-4 py-2 text-sm font-bold text-white hover:bg-ink-800"
+            className="rounded-xl bg-toy-orange px-4 py-2 text-sm font-bold text-white transition hover:bg-toy-orange-deep"
           >
             Apply
           </button>
@@ -219,7 +219,7 @@ export default async function ShopPage({ searchParams }) {
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="flex-1 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-black text-ink-900 hover:bg-brand-400"
+                className="flex-1 rounded-xl bg-toy-orange px-4 py-2.5 text-sm font-black text-white transition hover:bg-toy-orange-deep"
               >
                 Apply filters
               </button>
@@ -243,7 +243,7 @@ export default async function ShopPage({ searchParams }) {
               </p>
               <Link
                 href="/shop"
-                className="mt-5 inline-flex rounded-xl bg-ink-900 px-5 py-3 text-sm font-bold text-white hover:bg-ink-800"
+                className="mt-5 inline-flex rounded-xl bg-toy-orange px-5 py-3 text-sm font-bold text-white transition hover:bg-toy-orange-deep"
               >
                 Clear filters
               </Link>

@@ -3,21 +3,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import ProductCard from "./ProductCard";
 
-// Two cards visible on phones/tablets, four on desktop.
+// Two and a half cards visible on phones/tablets so the next card peeks in,
+// four on desktop.
 function visibleCountForWidth(width) {
-  return width >= 1024 ? 4 : 2;
+  return width >= 1024 ? 4 : 2.5;
 }
 
 export default function NewArrivalsCarousel({ products = [] }) {
   const trackRef = useRef(null);
   const restoreTimer = useRef(null);
   const restoreSnap = useRef(null);
-  const [visible, setVisible] = useState(2);
+  const [visible, setVisible] = useState(2.5);
   const [index, setIndex] = useState(0);
 
   // Each swipe advances exactly one product. The final usable position keeps
-  // the last "visible" products on screen.
-  const maxIndex = Math.max(0, products.length - visible);
+  // the last full cards on screen (a 2.5-card viewport needs three card starts
+  // to reach the final pair, so round up the visible count here).
+  const maxIndex = Math.max(0, products.length - Math.ceil(visible));
   const totalDots = maxIndex + 1;
 
   // Measure the distance between the starts of two consecutive cards. Reading
@@ -89,7 +91,9 @@ export default function NewArrivalsCarousel({ products = [] }) {
     const measured = measure();
     if (!measured) return;
     const { track, step, maxScroll } = measured;
-    const target = Math.max(0, Math.min(maxScroll, step * dot));
+    // The last dot aligns the final card to the end of the viewport so the
+    // last product is shown completely; earlier dots align card starts.
+    const target = dot === maxIndex ? maxScroll : Math.max(0, Math.min(maxScroll, step * dot));
 
     // Give instant feedback, then let syncIndex correct it once settled.
     setIndex(Math.min(maxIndex, Math.max(0, dot)));
@@ -131,11 +135,13 @@ export default function NewArrivalsCarousel({ products = [] }) {
         className="overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <div className="flex gap-3 lg:gap-5">
-          {products.map((product) => (
+          {products.map((product, cardIndex) => (
             <div
               key={product._id}
               data-product-card
-              className="w-[calc((100%_-_0.75rem)/2)] shrink-0 snap-start lg:w-[calc((100%_-_3.75rem)/4)]"
+              className={`w-[calc(40%_-_0.45rem)] shrink-0 lg:w-[calc((100%_-_3.75rem)/4)] ${
+                cardIndex === products.length - 1 ? "snap-end" : "snap-start"
+              }`}
             >
               <ProductCard product={product} />
             </div>

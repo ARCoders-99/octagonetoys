@@ -20,7 +20,7 @@ export default function CartView() {
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-amber-100 text-4xl">🛒</div>
         <h1 className="mt-5 text-3xl font-black text-slate-900">Your cart is empty</h1>
         <p className="mt-2 text-slate-500">Let&apos;s find a toy that sparks something great.</p>
-        <Link href="/shop" className="mt-6 inline-flex rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white shadow-md shadow-amber-200 transition hover:bg-amber-600">
+        <Link href="/shop" className="mt-6 inline-flex rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep">
           Start shopping
         </Link>
       </div>
@@ -123,7 +123,7 @@ export default function CartView() {
             </div>
           </dl>
 
-          <Link href="/checkout" className="mt-5 flex w-full items-center justify-center rounded-full bg-toy-orange px-5 py-3.5 text-xs font-black uppercase tracking-wide text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 active:scale-[0.99]">
+          <Link href="/checkout" className="mt-5 flex w-full items-center justify-center rounded-full bg-toy-orange px-5 py-3.5 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep active:scale-[0.99]">
             Continue to checkout
           </Link>
           <Link href="/shop" className="mt-3 block text-center text-sm font-semibold text-slate-600 transition hover:text-toy-purple">

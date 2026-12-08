@@ -62,7 +62,7 @@ export default function ResetPasswordForm({ token = "" }) {
       >
         <Link
           href="/forgot-password"
-          className="mt-5 block w-full rounded-full bg-toy-orange px-5 py-3.5 text-center text-xs font-black uppercase tracking-wide text-white shadow-md shadow-amber-200 transition hover:bg-amber-600"
+          className="mt-5 block w-full rounded-full bg-toy-orange px-5 py-3.5 text-center text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep"
         >
           Request a new link
         </Link>
@@ -80,7 +80,7 @@ export default function ResetPasswordForm({ token = "" }) {
       >
         <Link
           href="/login"
-          className="mt-5 block w-full rounded-full bg-emerald-600 px-5 py-3.5 text-center text-xs font-black uppercase tracking-wide text-white shadow-md shadow-emerald-200 transition hover:bg-emerald-700"
+          className="mt-5 block w-full rounded-full bg-emerald-600 px-5 py-3.5 text-center text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-emerald-700"
         >
           Go to sign in
         </Link>
@@ -148,7 +148,7 @@ export default function ResetPasswordForm({ token = "" }) {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-full bg-toy-orange px-5 py-3.5 text-xs font-black uppercase tracking-wide text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-full bg-toy-orange px-5 py-3.5 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? "Saving…" : "Save new password"}
         </button>

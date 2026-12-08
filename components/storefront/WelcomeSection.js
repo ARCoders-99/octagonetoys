@@ -97,7 +97,7 @@ export default function WelcomeSection() {
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls="welcome-more"
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-toy-orange px-8 py-3.5 text-xs font-black uppercase tracking-[0.12em] text-white shadow-md shadow-amber-200 transition hover:bg-amber-600"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-toy-orange px-8 py-3.5 text-xs font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep"
         >
           {open ? "Read less" : "Read more"}
           <svg

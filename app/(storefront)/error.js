@@ -26,7 +26,7 @@ export default function StorefrontError({ error, reset }) {
         <button
           type="button"
           onClick={reset}
-          className="rounded-xl bg-ink-900 px-6 py-3 text-sm font-black text-white transition hover:bg-ink-800"
+          className="rounded-xl bg-toy-orange px-6 py-3 text-sm font-black text-white transition hover:bg-toy-orange-deep"
         >
           Try again
         </button>

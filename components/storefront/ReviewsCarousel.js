@@ -27,7 +27,7 @@ const CARD_WIDTH =
   "w-[calc((100%_-_1rem)/3)] sm:w-[calc((100%_-_2.25rem)/4)] lg:w-[calc((100%_-_4rem)/5)] xl:w-[calc((100%_-_5rem)/6)]";
 
 const arrowClass =
-  "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-toy-purple hover:text-white disabled:cursor-not-allowed disabled:opacity-30 sm:h-10 sm:w-10";
+  "grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-toy-orange hover:text-white disabled:cursor-not-allowed disabled:opacity-30 sm:h-10 sm:w-10";
 
 export default function ReviewsCarousel({ reviews = [], children }) {
   const trackRef = useRef(null);

@@ -116,7 +116,7 @@ export default function ProductActions({ product }) {
           type="button"
           onClick={() => add(true)}
           disabled={outOfStock || loading}
-          className="rounded-full bg-brand-500 px-5 py-3.5 text-xs font-black uppercase tracking-wide text-ink-900 shadow-[0_8px_20px_-10px_rgba(245,158,11,0.9)] transition hover:bg-brand-400 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 disabled:shadow-none disabled:active:scale-100"
+          className="rounded-full bg-toy-orange px-5 py-3.5 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 disabled:active:scale-100"
         >
           Buy it now
         </button>

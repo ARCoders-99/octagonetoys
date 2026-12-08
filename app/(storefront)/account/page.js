@@ -94,7 +94,7 @@ export default async function AccountPage() {
             <p className="mt-1 text-sm text-slate-500">Your future favourites are waiting in the shop.</p>
             <Link
               href="/shop"
-              className="mt-5 inline-flex rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white shadow-md shadow-amber-200 transition hover:bg-amber-600"
+              className="mt-5 inline-flex rounded-full bg-toy-orange px-6 py-3 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep"
             >
               Find a toy
             </Link>

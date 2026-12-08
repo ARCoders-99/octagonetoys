@@ -125,7 +125,7 @@ export default function CartDrawer() {
               <Link
                 href="/shop"
                 onClick={closeCart}
-                className="mt-5 inline-flex rounded-full bg-toy-purple px-5 py-2.5 text-xs font-black uppercase tracking-wide text-white transition hover:bg-[#5f24bd]"
+                className="mt-5 inline-flex rounded-full bg-toy-orange px-5 py-2.5 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep"
               >
                 Start shopping
               </Link>
@@ -222,7 +222,7 @@ export default function CartDrawer() {
               <Link
                 href="/checkout"
                 onClick={closeCart}
-                className="flex w-full items-center justify-center rounded-full bg-toy-purple px-5 py-3 text-xs font-black uppercase tracking-wide text-white shadow-md transition hover:bg-[#5f24bd] active:scale-[0.99]"
+                className="flex w-full items-center justify-center rounded-full bg-toy-orange px-5 py-3 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep active:scale-[0.99]"
               >
                 Checkout
               </Link>

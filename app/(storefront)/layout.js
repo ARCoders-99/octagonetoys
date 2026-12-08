@@ -28,7 +28,7 @@ export default async function StorefrontLayout({ children }) {
   return (
     <SettingsProvider settings={settings}>
       <CartProvider>
-        <div className="flex min-h-screen flex-col pb-[84px] lg:pb-0">
+        <div className="flex min-h-screen flex-col">
           <Header collections={collections} />
           <main className="flex-1">{children}</main>
           <Footer collections={collections} settings={settings} />
