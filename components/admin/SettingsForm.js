@@ -27,7 +27,6 @@ const EMPTY = {
   whatsappNumber: "",
   storeAddress: "",
   shippingFeeRupees: "",
-  freeShippingThresholdRupees: "",
   socialLinks: { instagram: "", facebook: "", youtube: "", tiktok: "" },
   announcementStyle: "capsule",
 };
@@ -58,7 +57,6 @@ export default function SettingsForm() {
           whatsappNumber: settings.whatsappNumber || "",
           storeAddress: settings.storeAddress || "",
           shippingFeeRupees: rupees(settings.shippingFee),
-          freeShippingThresholdRupees: rupees(settings.freeShippingThreshold),
           socialLinks: {
             instagram: settings.socialLinks?.instagram || "",
             facebook: settings.socialLinks?.facebook || "",
@@ -99,7 +97,6 @@ export default function SettingsForm() {
     whatsappNumber: source.whatsappNumber,
     storeAddress: source.storeAddress,
     shippingFee: paisa(source.shippingFeeRupees),
-    freeShippingThreshold: paisa(source.freeShippingThresholdRupees),
     socialLinks: source.socialLinks,
     announcementStyle: source.announcementStyle === "marquee" ? "marquee" : "capsule",
   });
@@ -113,7 +110,6 @@ export default function SettingsForm() {
       whatsappNumber: settings.whatsappNumber ?? current.whatsappNumber,
       storeAddress: settings.storeAddress ?? current.storeAddress,
       shippingFeeRupees: rupees(settings.shippingFee),
-      freeShippingThresholdRupees: rupees(settings.freeShippingThreshold),
       socialLinks: {
         instagram: settings.socialLinks?.instagram || "",
         facebook: settings.socialLinks?.facebook || "",
@@ -284,30 +280,20 @@ export default function SettingsForm() {
       </Card>
 
       <Card>
-        <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">Shipping</h2>
+        <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">Delivery fee</h2>
         <p className="mt-1 text-xs text-slate-500">
-          Enter amounts in rupees. They are stored as integer paisa.
+          Delivery is free when the customer pays in advance (bank transfer, JazzCash, Easypaisa or
+          card). Cash on delivery pays this flat fee. Enter the amount in rupees; it is stored as
+          integer paisa.
         </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <Field label="Flat shipping fee (Rs)">
+        <div className="mt-4 max-w-xs">
+          <Field label="Cash-on-delivery fee (Rs)">
             <input
               name="shippingFeeRupees"
               type="number"
               min="0"
               step="1"
               value={form.shippingFeeRupees}
-              onChange={update}
-              className={inputClass}
-              required
-            />
-          </Field>
-          <Field label="Free shipping from (Rs)">
-            <input
-              name="freeShippingThresholdRupees"
-              type="number"
-              min="0"
-              step="1"
-              value={form.freeShippingThresholdRupees}
               onChange={update}
               className={inputClass}
               required

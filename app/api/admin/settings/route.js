@@ -43,11 +43,6 @@ export const PUT = withAdminAuth(async (req) => {
       return jsonError("Shipping fee must be a valid amount in paisa", 400);
     }
 
-    const freeShippingThreshold = toInt(body.freeShippingThreshold, NaN);
-    if (!Number.isFinite(freeShippingThreshold) || freeShippingThreshold < 0) {
-      return jsonError("Free shipping threshold must be a valid amount in paisa", 400);
-    }
-
     const incomingSocial = body.socialLinks && typeof body.socialLinks === "object"
       ? body.socialLinks
       : {};
@@ -69,7 +64,6 @@ export const PUT = withAdminAuth(async (req) => {
         whatsappNumber: body.whatsappNumber,
         storeAddress: body.storeAddress,
         shippingFee,
-        freeShippingThreshold,
         socialLinks,
         announcementStyle:
           body.announcementStyle === "marquee" ? "marquee" : "capsule",

@@ -63,12 +63,12 @@ body {
   color: #78350f;
 }
 
-input,
-select,
-textarea,
-button {
-  font: inherit;
-}
+/*
+ * NOTE: Do not add `font: inherit` to buttons/inputs here. Plain rules in this
+ * file live outside Tailwind's cascade layers, so they override every
+ * `text-*`/`font-*` utility and force buttons back to the 16px body size.
+ * Tailwind's Preflight already resets button/input fonts inside @layer base.
+ */
 
 /* Headings use the rounded display font; buttons use the clean UI font. */
 h1,
@@ -120,9 +120,9 @@ h6.font-sans {
   display: none;
 }
 
-/* Category carousel cards fill exactly one page width (2 / 4 / 8 per view). */
+/* Category carousel cards fill exactly one page width (5 / 4 / 8 per view). */
 .category-card {
-  width: calc((100% - 1rem) / 2);
+  width: calc((100% - 4rem) / 5);
 }
 
 @media (min-width: 640px) {
@@ -164,6 +164,17 @@ h6.font-sans {
   letter-spacing: normal;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+@media (max-width: 639px) {
+  .announcement-marquee__group {
+    padding: 0.3rem;
+  }
+
+  .announcement-text {
+    font-size: 14px;
+    line-height: 19.6px;
+  }
 }
 
 @keyframes announcement-marquee {

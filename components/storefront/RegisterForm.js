@@ -52,8 +52,8 @@ export default function RegisterForm() {
       perks={[
         {
           icon: "🚚",
-          title: "Free delivery over Rs. 3,999",
-          body: "Nationwide shipping with cash on delivery.",
+          title: "Free delivery on advance payment",
+          body: "Bank transfer, JazzCash, Easypaisa and card. Cash on delivery available too.",
         },
         {
           icon: "🧸",

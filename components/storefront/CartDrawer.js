@@ -55,12 +55,8 @@ export default function CartDrawer() {
     closeCart();
   }, [pathname, closeCart]);
 
-  const threshold = Math.max(0, Math.round(Number(settings.freeShippingThreshold) || 0));
   const shippingFee = Math.max(0, Math.round(Number(settings.shippingFee) || 0));
-  const remaining = Math.max(0, threshold - subtotal);
-  const unlocked = threshold === 0 || subtotal >= threshold;
-  const progress = threshold > 0 ? Math.min(100, Math.round((subtotal / threshold) * 100)) : 100;
-  const shipping = unlocked ? 0 : shippingFee;
+  const shipping = shippingFee;
   const total = subtotal + shipping;
 
   return (
@@ -104,26 +100,18 @@ export default function CartDrawer() {
           </button>
         </header>
 
-        <div className="border-b border-slate-100 bg-amber-50/60 px-5 py-4">
-          {unlocked ? (
-            <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-3 py-2.5 text-sm font-bold text-emerald-700 ring-1 ring-emerald-200">
-              <span aria-hidden="true">🎉</span>
-              You&apos;ve unlocked free shipping!
-            </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between gap-3 text-xs font-bold text-slate-700">
-                <span>Add {formatPrice(remaining)} more for free shipping</span>
-                <span className="shrink-0 text-amber-600">{progress}%</span>
-              </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                <div
-                  className="h-full rounded-full bg-toy-yellow transition-[width] duration-300"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-            </>
-          )}
+        <div className="border-b border-slate-100 bg-amber-50/60 px-5 py-3">
+          <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
+            <span aria-hidden="true">🚚</span>
+            <span>
+              Free delivery on advance payment.
+              {shippingFee > 0 && (
+                <span className="font-semibold text-emerald-800/80">
+                  {" "}Cash on delivery adds {formatPrice(shippingFee)}.
+                </span>
+              )}
+            </span>
+          </div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
@@ -219,9 +207,9 @@ export default function CartDrawer() {
                 <dd className="font-bold text-slate-900">{formatPrice(subtotal)}</dd>
               </div>
               <div className="flex justify-between text-slate-600">
-                <dt>Shipping</dt>
-                <dd className={unlocked ? "font-bold text-emerald-600" : "font-bold text-slate-900"}>
-                  {unlocked ? "Free" : formatPrice(shipping)}
+                <dt>Shipping (COD)</dt>
+                <dd className={shipping === 0 ? "font-bold text-emerald-600" : "font-bold text-slate-900"}>
+                  {shipping === 0 ? "Free" : formatPrice(shipping)}
                 </dd>
               </div>
               <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-black text-slate-900">

@@ -81,17 +81,18 @@ export async function POST(request) {
       discountAmount = discountResult.amount;
     }
 
+    const paymentMethod = sanitizePaymentMethod(body.paymentMethod);
+
     const { shippingFee, totalAmount } = calculateTotals({
       subtotal,
       discountAmount,
       settings: await getSettings(),
+      paymentMethod,
     });
 
     const session = getOptionalAuthPayload(request);
     const addressResult = validateShippingAddress(body.shippingAddress, session?.email);
     if (addressResult.error) return jsonError(addressResult.error, 400);
-
-    const paymentMethod = sanitizePaymentMethod(body.paymentMethod);
 
     // Reserve a discount use atomically right before stock. This closes the
     // race where two concurrent checkouts both pass the usage-limit check.

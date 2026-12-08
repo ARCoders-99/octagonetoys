@@ -15,7 +15,7 @@ import {
   sanitizePaymentMethod,
   validateShippingAddress,
 } from "../lib/server/checkout.js";
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from "../lib/constants.js";
+import { SHIPPING_FEE } from "../lib/constants.js";
 
 const PID = "507f1f77bcf86cd799439011";
 const PID_2 = "507f1f77bcf86cd799439012";
@@ -198,25 +198,30 @@ test("evaluateDiscount rejects an unknown code", () => {
 
 // --------------------------------------------------------- shipping & totals
 
-test("shipping is free exactly at the threshold", () => {
-  assert.equal(calculateShipping(0), SHIPPING_FEE);
-  assert.equal(calculateShipping(FREE_SHIPPING_THRESHOLD - 1), SHIPPING_FEE);
-  assert.equal(calculateShipping(FREE_SHIPPING_THRESHOLD), 0);
-  assert.equal(calculateShipping(FREE_SHIPPING_THRESHOLD + 1), 0);
+test("shipping is charged for cash on delivery and free for advance payments", () => {
+  assert.equal(calculateShipping({}, "cod"), SHIPPING_FEE);
+  assert.equal(calculateShipping({}, "bank_transfer"), 0);
+  assert.equal(calculateShipping({}, "jazzcash"), 0);
+  assert.equal(calculateShipping({}, "easypaisa"), 0);
+  assert.equal(calculateShipping({}, "card"), 0);
+  assert.equal(calculateShipping({ shippingFee: 15000 }, "cod"), 15000);
 });
 
 test("calculateTotals adds shipping then subtracts the discount", () => {
-  assert.deepEqual(calculateTotals({ subtotal: 129900 }), {
+  assert.deepEqual(calculateTotals({ subtotal: 129900, paymentMethod: "cod" }), {
     shippingFee: SHIPPING_FEE,
     discountAmount: 0,
     totalAmount: 154900,
   });
 
-  assert.deepEqual(calculateTotals({ subtotal: 399900, discountAmount: 39990 }), {
-    shippingFee: 0,
-    discountAmount: 39990,
-    totalAmount: 359910,
-  });
+  assert.deepEqual(
+    calculateTotals({ subtotal: 129900, discountAmount: 39990, paymentMethod: "bank_transfer" }),
+    {
+      shippingFee: 0,
+      discountAmount: 39990,
+      totalAmount: 89910,
+    }
+  );
 });
 
 test("calculateTotals never returns a negative total", () => {

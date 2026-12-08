@@ -64,7 +64,7 @@ const POLICIES = {
       },
       {
         heading: "Charges",
-        body: "Shipping is free on orders above Rs. 3,999. Below that, a flat fee of Rs. 250 applies. Any promotional free-shipping offer is applied automatically at checkout.",
+        body: "Delivery is free when you pay in advance by bank transfer, JazzCash, Easypaisa or card. Cash on delivery adds a flat fee of Rs. 250.",
       },
       {
         heading: "Cash on delivery",

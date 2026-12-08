@@ -175,8 +175,8 @@ export default async function ProductDetailPage({ params }) {
             </div>
 
             <ul className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm text-slate-600">
-              <li className="flex items-center gap-2">🚚 Free delivery on orders over Rs 3,999</li>
-              <li className="flex items-center gap-2">💳 Cash on delivery available</li>
+              <li className="flex items-center gap-2">🚚 Free delivery on advance payment</li>
+              <li className="flex items-center gap-2">💳 Cash on delivery adds Rs 250</li>
               <li className="flex items-center gap-2">↩️ 7-day easy returns</li>
             </ul>
           </div>

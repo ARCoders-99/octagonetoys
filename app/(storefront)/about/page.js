@@ -28,7 +28,7 @@ const VALUES = [
   },
   {
     title: "Fair prices",
-    body: "Carefully chosen ranges at honest prices, with free delivery over Rs. 3,999.",
+    body: "Carefully chosen ranges at honest prices, with free delivery on advance payment.",
     color: "#f59e0b",
     emoji: "🚚",
   },

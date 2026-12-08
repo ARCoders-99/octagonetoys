@@ -25,7 +25,7 @@ const SHOP_LINKS = [
 
 const TICK_ITEMS = [
   "Cash on Delivery all over Pakistan, plus secure online payment.",
-  "Flat Rs 250 delivery, and free delivery on orders above Rs 3,999.",
+  "Free delivery on advance payment; cash on delivery adds a flat Rs 250.",
   "Orders dispatched within 1–2 working days; delivery usually 2–4 working days in major cities and 4–7 working days elsewhere.",
   "Hundreds of toys in one place – kids toys, baby toys, learning toys and gift toys.",
   "Regular sales, bundle offers and new toys added every week.",
@@ -39,7 +39,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "How much is delivery and how long does it take?",
-    a: "Delivery is a flat Rs 250, and it is free on orders above Rs 3,999. Orders are dispatched within 1–2 working days and usually arrive in 2–4 working days in major cities and 4–7 working days elsewhere.",
+    a: "Delivery is free when you pay in advance (bank transfer, JazzCash or Easypaisa). Cash on delivery adds a flat Rs 250. Orders are dispatched within 1–2 working days and usually arrive in 2–4 working days in major cities and 4–7 working days elsewhere.",
   },
   {
     q: "Which toys are best for learning?",
@@ -55,7 +55,7 @@ export default function WelcomeSection() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="bg-white py-16 sm:py-20 lg:py-24">
+    <section className="bg-white py-5 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-[1000px] px-5 text-center sm:px-6 lg:px-8">
         <Image
           src="/brand/logo.png"

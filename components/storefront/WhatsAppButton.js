@@ -27,7 +27,7 @@ export default function WhatsAppButton() {
       )}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-5 left-4 z-40 grid h-13 w-13 place-items-center rounded-full bg-[#25d366] text-white shadow-lg shadow-emerald-900/25 ring-4 ring-white/70 transition hover:scale-105 hover:bg-[#1ebe5b] sm:left-5"
+      className="fixed bottom-[96px] left-4 z-40 grid h-13 w-13 place-items-center rounded-full bg-[#25d366] text-white shadow-lg shadow-emerald-900/25 ring-4 ring-white/70 transition hover:scale-105 hover:bg-[#1ebe5b] sm:left-5 lg:bottom-5"
       aria-label="Chat with us on WhatsApp"
     >
       <svg viewBox="0 0 24 24" fill="currentColor" className="h-7 w-7" aria-hidden="true">

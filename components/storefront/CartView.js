@@ -27,7 +27,7 @@ export default function CartView() {
     );
   }
 
-  const shipping = subtotal >= settings.freeShippingThreshold ? 0 : settings.shippingFee;
+  const shipping = Math.max(0, Math.round(Number(settings.shippingFee) || 0));
   const total = subtotal + shipping;
 
   return (
@@ -112,11 +112,11 @@ export default function CartView() {
               <dt>Shipping</dt>
               <dd className="font-semibold text-slate-900">{shipping === 0 ? "Free" : formatPrice(shipping)}</dd>
             </div>
-            {shipping > 0 && (
-              <p className="rounded-2xl bg-white px-3 py-2 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
-                Add {formatPrice(settings.freeShippingThreshold - subtotal)} more for free delivery.
-              </p>
-            )}
+            <p className="rounded-2xl bg-white px-3 py-2 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
+              {shipping === 0
+                ? "Free delivery on advance payment."
+                : `Free delivery on advance payment. Cash on delivery adds ${formatPrice(shipping)}.`}
+            </p>
             <div className="flex justify-between border-t border-amber-200/70 pt-3 text-base font-black text-slate-900">
               <dt>Total</dt>
               <dd>{formatPrice(total)}</dd>

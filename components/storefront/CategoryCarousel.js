@@ -28,7 +28,7 @@ const FALLBACK_CATEGORIES = [
   { label: "Baby Toys", query: "baby toy", emoji: "👶" },
 ];
 
-const PER_PAGE = { sm: 2, md: 4, lg: 8 };
+const PER_PAGE = { sm: 5, md: 4, lg: 8 };
 const BREAKPOINTS = { sm: 640, md: 768, lg: 1024 };
 
 function IconArrow({ direction = "right", className = "h-5 w-5" }) {
@@ -99,75 +99,114 @@ export default function CategoryCarousel({ categories = [] }) {
     else setPerPage(PER_PAGE.sm);
   }, []);
 
-  const syncEdges = useCallback(() => {
+  // Distance between the starts of two consecutive cards. Measuring the real
+  // geometry is exact at every breakpoint — the old code read `columnGap` from
+  // the scroll container (always "normal") and silently fell back to 16px,
+  // which made the page math wrong on tablet (20px gap) and desktop (24px).
+  const measureStep = useCallback(() => {
     const track = trackRef.current;
-    if (!track) return;
-    const maxScroll = Math.max(track.scrollWidth - track.clientWidth, 1);
+    const cards = track?.querySelectorAll("a");
+    const first = cards?.[0];
+    if (!track || !first) return null;
+    const firstRect = first.getBoundingClientRect();
+    const secondRect = cards[1]?.getBoundingClientRect();
+    const step = secondRect ? secondRect.left - firstRect.left : firstRect.width;
+    if (!step) return null;
+    return {
+      track,
+      step,
+      maxScroll: Math.max(0, track.scrollWidth - track.clientWidth),
+    };
+  }, []);
+
+  const syncState = useCallback(() => {
+    const measured = measureStep();
+    if (!measured) return;
+    const { track, step, maxScroll } = measured;
+
+    // Where each dot actually lands. The final targets are clamped to the real
+    // scroll limit so the last dot can always be reached (e.g. a partly filled
+    // last page). Active dot = the target closest to the current scroll offset,
+    // which also makes a mid-page swipe pick the correct neighbour.
+    const pages = Math.max(1, Math.ceil(items.length / perPage));
+    const pageStep = step * perPage;
+    const targets = Array.from({ length: pages }, (_, page) =>
+      Math.min(maxScroll, pageStep * page)
+    );
+
+    let nearest = 0;
+    let best = Infinity;
+    targets.forEach((target, page) => {
+      const distance = Math.abs(track.scrollLeft - target);
+      if (distance < best) {
+        best = distance;
+        nearest = page;
+      }
+    });
+
+    setCurrentPage(nearest);
     setAtStart(track.scrollLeft <= 2);
     setAtEnd(track.scrollLeft >= maxScroll - 2);
-    const firstCard = track.querySelector("a");
-    const gap = parseFloat(getComputedStyle(track).columnGap || "0") || 16;
-    const cardWidth = (firstCard?.getBoundingClientRect().width || 190) + gap;
-    const pages = Math.max(1, Math.ceil(items.length / perPage));
-    const page = Math.min(pages - 1, Math.max(0, Math.round(track.scrollLeft / (cardWidth * perPage))));
-    setCurrentPage(page);
-  }, [items.length, perPage]);
+  }, [items.length, measureStep, perPage]);
 
   useEffect(() => {
     updatePerPage();
   }, [updatePerPage]);
 
   useEffect(() => {
-    syncEdges();
     const track = trackRef.current;
     if (!track) return undefined;
     const handleResize = () => {
       updatePerPage();
-      syncEdges();
+      syncState();
     };
-    track.addEventListener("scroll", syncEdges, { passive: true });
+    track.addEventListener("scroll", syncState, { passive: true });
+    track.addEventListener("scrollend", syncState);
     window.addEventListener("resize", handleResize);
+    syncState();
     return () => {
-      track.removeEventListener("scroll", syncEdges);
+      track.removeEventListener("scroll", syncState);
+      track.removeEventListener("scrollend", syncState);
       window.removeEventListener("resize", handleResize);
     };
-  }, [syncEdges, updatePerPage]);
+  }, [syncState, updatePerPage]);
 
   const scrollByPage = useCallback(
     (direction) => {
-      const track = trackRef.current;
-      if (!track) return;
-      const firstCard = track.querySelector("a");
-      if (!firstCard) return;
-      const gap = parseFloat(getComputedStyle(track).columnGap || "0") || 16;
-      const cardWidth = firstCard.getBoundingClientRect().width + gap;
-      const distance = Math.round(cardWidth * perPage);
-      track.scrollBy({ left: direction === "right" ? distance : -distance, behavior: "smooth" });
+      const measured = measureStep();
+      if (!measured) return;
+      const { track, step, maxScroll } = measured;
+      const pageStep = step * perPage;
+      const target = Math.max(
+        0,
+        Math.min(maxScroll, track.scrollLeft + (direction === "right" ? pageStep : -pageStep))
+      );
+      track.scrollTo({ left: target, behavior: "smooth" });
     },
-    [perPage]
+    [measureStep, perPage]
   );
 
   const goToPage = useCallback(
     (page) => {
-      const track = trackRef.current;
-      if (!track) return;
-      const firstCard = track.querySelector("a");
-      if (!firstCard) return;
-      const gap = parseFloat(getComputedStyle(track).columnGap || "0") || 16;
-      const cardWidth = firstCard.getBoundingClientRect().width + gap;
-      track.scrollTo({ left: cardWidth * perPage * page, behavior: "smooth" });
+      const measured = measureStep();
+      if (!measured) return;
+      const { track, step, maxScroll } = measured;
+      const target = Math.max(0, Math.min(maxScroll, step * perPage * page));
+      track.scrollTo({ left: target, behavior: "smooth" });
     },
-    [perPage]
+    [measureStep, perPage]
   );
 
   return (
-    <section className="bg-white pb-8 pt-8 sm:pb-10 sm:pt-10 lg:pb-12 lg:pt-12">
+    <section className="bg-white pb-4 pt-4 sm:pb-8 sm:pt-8 lg:pb-10 lg:pt-10">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-10 text-center sm:mb-14">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
-            Shop by category
-          </span>
-          <h2 className="mt-5 text-[38px] font-extrabold leading-[1.1] tracking-tight text-[#1b1b3a]">
+        <div className="mb-6 text-center sm:mb-14">
+          <div className="mb-[7px] sm:mb-0">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
+              Shop by category
+            </span>
+          </div>
+          <h2 className="mt-0 text-[22px] font-extrabold leading-[1.1] tracking-tight text-[#1b1b3a] sm:mt-5 sm:text-[38px]">
             Explore Your Favourite{" "}
             <span className="text-[#ff3f7f]">Category</span>
           </h2>
@@ -187,7 +226,6 @@ export default function CategoryCarousel({ categories = [] }) {
           <div
             ref={trackRef}
             className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            style={{ scrollBehavior: "smooth" }}
           >
             <div className="flex gap-4 sm:gap-5 lg:gap-6">
               {items.map((item) => {
@@ -199,8 +237,8 @@ export default function CategoryCarousel({ categories = [] }) {
                     className="category-card group flex shrink-0 flex-col"
                   >
                     <div
-                      className={`relative h-28 w-full transition duration-200 group-hover:-translate-y-1 sm:h-32 lg:h-[150px] ${
-                        item.cropped ? "overflow-hidden rounded-2xl bg-slate-50" : ""
+                      className={`relative h-[72px] w-full transition duration-200 group-hover:-translate-y-1 sm:h-32 lg:h-[150px] ${
+                        item.cropped ? "overflow-hidden rounded-xl bg-slate-50 sm:rounded-2xl" : ""
                       }`}
                     >
                       {displayImage ? (
@@ -208,7 +246,7 @@ export default function CategoryCarousel({ categories = [] }) {
                           src={displayImage}
                           alt={item.name}
                           fill
-                          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 22vw, 160px"
+                          sizes="(max-width: 640px) 18vw, (max-width: 1024px) 22vw, 160px"
                           className={
                             item.cropped
                               ? "object-cover"
@@ -217,14 +255,14 @@ export default function CategoryCarousel({ categories = [] }) {
                         />
                       ) : (
                         <span
-                          className="grid h-full place-items-center text-[52px] leading-none sm:text-[58px]"
+                          className="grid h-full place-items-center text-[34px] leading-none sm:text-[58px]"
                           aria-hidden="true"
                         >
                           {item.emoji || "🧸"}
                         </span>
                       )}
                     </div>
-                    <p className="mt-2.5 px-0.5 text-center text-[13px] font-extrabold uppercase leading-tight tracking-[0.02em] text-[#1b1b3a] transition-colors group-hover:text-toy-purple sm:text-sm">
+                    <p className="mt-1.5 px-0.5 text-center text-[9px] font-extrabold uppercase leading-[1.15] tracking-[0.01em] text-[#1b1b3a] transition-colors group-hover:text-toy-purple sm:mt-2.5 sm:text-sm sm:tracking-[0.02em]">
                       {item.name}
                     </p>
                   </Link>
@@ -244,43 +282,24 @@ export default function CategoryCarousel({ categories = [] }) {
           </button>
         </div>
 
-        <div className="mt-8 flex items-center justify-center gap-3 sm:hidden">
-          <button
-            type="button"
-            onClick={() => scrollByPage("left")}
-            disabled={atStart}
-            aria-label="Previous categories"
-            className="grid h-10 w-10 place-items-center rounded-full bg-toy-orange text-white shadow transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <IconArrow direction="left" className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollByPage("right")}
-            disabled={atEnd}
-            aria-label="Next categories"
-            className="grid h-10 w-10 place-items-center rounded-full bg-toy-orange text-white shadow transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <IconArrow direction="right" className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="mt-6 flex items-center justify-center gap-2">
-          {Array.from({ length: totalPages }).map((_, page) => (
-            <button
-              key={page}
-              type="button"
-              onClick={() => goToPage(page)}
-              aria-label={`Go to category page ${page + 1}`}
-              aria-current={currentPage === page ? "true" : undefined}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
-                currentPage === page
-                  ? "w-8 bg-toy-orange"
-                  : "w-2.5 bg-slate-300 hover:bg-toy-orange/60"
-              }`}
-            />
-          ))}
-        </div>
+        {totalPages > 1 && (
+          <div className="mt-5 flex items-center justify-center gap-2 sm:mt-6">
+            {Array.from({ length: totalPages }).map((_, page) => (
+              <button
+                key={page}
+                type="button"
+                onClick={() => goToPage(page)}
+                aria-label={`Go to category page ${page + 1}`}
+                aria-current={currentPage === page ? "true" : undefined}
+                className={`h-2.5 rounded-full transition-all duration-300 ${
+                  currentPage === page
+                    ? "w-8 bg-toy-orange"
+                    : "w-2.5 bg-slate-300 hover:bg-toy-orange/60"
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -62,7 +62,7 @@ const POLICIES = [
     title: "Shipping Policy",
     subtitle: "Fast, reliable and secure delivery across Pakistan",
     accent: "#f59e0b",
-    body: "Orders are dispatched within 1–2 working days. Delivery usually takes 2–4 working days in major cities and 4–7 working days elsewhere. Shipping is free on orders above Rs. 3,999; a flat Rs. 250 applies below that.",
+    body: "Orders are dispatched within 1–2 working days. Delivery usually takes 2–4 working days in major cities and 4–7 working days elsewhere. Delivery is free when you pay in advance (bank transfer, JazzCash or Easypaisa); cash on delivery adds a flat Rs. 250.",
   },
   {
     title: "Returns & Replacement Policy",

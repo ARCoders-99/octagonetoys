@@ -1,10 +1,17 @@
-import Image from "next/image";
 import Link from "next/link";
-import ProductCard from "@/components/storefront/ProductCard";
+import NewArrivalsCarousel from "@/components/storefront/NewArrivalsCarousel";
 import CategoryCarousel from "@/components/storefront/CategoryCarousel";
+import CollectionsCarousel from "@/components/storefront/CollectionsCarousel";
+import ReviewsCarousel from "@/components/storefront/ReviewsCarousel";
 import HeroSlider from "@/components/storefront/HeroSlider";
 import WelcomeSection from "@/components/storefront/WelcomeSection";
-import { getActiveCollections, getFeaturedProducts, getNewArrivals, getStorefrontCategories } from "@/lib/server/data";
+import {
+  getActiveCollections,
+  getApprovedReviews,
+  getFeaturedProducts,
+  getNewArrivals,
+  getStorefrontCategories,
+} from "@/lib/server/data";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +33,7 @@ export default async function HomePage() {
   let arrivals = [];
   let collections = [];
   let categories = [];
+  let reviews = [];
 
   try {
     const result = await Promise.all([
@@ -33,11 +41,13 @@ export default async function HomePage() {
       getNewArrivals(8),
       getActiveCollections({ limit: 8, imageOnly: true }),
       getStorefrontCategories({ limit: 30 }),
+      getApprovedReviews(12),
     ]);
     featured = result[0];
     arrivals = result[1];
     collections = result[2];
     categories = result[3];
+    reviews = result[4];
   } catch (error) {
     console.error("Home page data error:", error.message);
   }
@@ -74,12 +84,14 @@ export default async function HomePage() {
       <HeroSlider slides={heroSlides} />
 
       {/* ── Shop by age ─────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section className="mx-auto max-w-[1400px] px-4 pb-8 pt-3 sm:px-6 sm:py-10 lg:px-8">
         <div className="text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
-            Age wise toys
-          </span>
-          <h2 className="mt-4 text-2xl font-black tracking-tight text-[#1b1b3a] sm:text-3xl">
+          <div className="mb-[7px] sm:mb-0">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
+              Age wise toys
+            </span>
+          </div>
+          <h2 className="mt-0 text-[25px] font-black tracking-tight text-[#1b1b3a] sm:mt-4 sm:text-3xl">
             Shop by <span className="text-[#ff3f7f]">Age</span>
           </h2>
           <p className="mt-2 text-sm italic text-slate-500">
@@ -87,7 +99,7 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-[repeat(2,auto)] justify-center justify-items-center gap-x-4 gap-y-8 sm:grid-cols-[repeat(4,auto)] sm:gap-x-6 sm:gap-y-10">
+        <div className="mt-8 grid grid-cols-4 justify-center justify-items-center gap-x-2 gap-y-6 sm:grid-cols-[repeat(4,auto)] sm:gap-x-6 sm:gap-y-10">
           {AGE_BUCKETS.map((bucket) => (
             <Link
               key={bucket.value}
@@ -95,15 +107,15 @@ export default async function HomePage() {
               className="group flex flex-col items-center text-center"
             >
               <span
-                className="grid h-28 w-28 place-items-center rounded-full text-white shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:scale-105 sm:h-36 sm:w-36"
+                className="grid h-16 w-16 place-items-center rounded-full text-white shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:scale-105 sm:h-36 sm:w-36"
                 style={{ backgroundColor: bucket.color, boxShadow: `0 14px 30px -12px ${bucket.color}` }}
               >
                 <span className="flex flex-col items-center leading-none">
-                  <span className="text-2xl font-black sm:text-3xl">{bucket.age}</span>
-                  <span className="mt-1 text-[10px] font-black uppercase tracking-[0.22em]">Years</span>
+                  <span className="text-lg font-black sm:text-3xl">{bucket.age}</span>
+                  <span className="mt-0.5 text-[8px] font-black uppercase tracking-[0.18em] sm:mt-1 sm:text-[10px] sm:tracking-[0.22em]">Years</span>
                 </span>
               </span>
-              <span className="mt-3 text-sm font-bold text-slate-800 group-hover:text-amber-600">
+              <span className="mt-2 text-[11px] font-bold text-slate-800 group-hover:text-amber-600 sm:mt-3 sm:text-sm">
                 {bucket.label}
               </span>
             </Link>
@@ -114,12 +126,14 @@ export default async function HomePage() {
       {/* ── New arrivals ────────────────────────────────────────────────── */}
       {arrivals.length > 0 && (
         <section className="bg-amber-50/40">
-          <div className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+          <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-3 sm:px-6 sm:py-10 lg:px-8">
             <div className="text-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
-                New arrivals
-              </span>
-              <h2 className="mt-4 text-2xl font-black tracking-tight text-[#1b1b3a] sm:text-3xl">
+              <div className="mb-[7px] sm:mb-0">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
+                  New arrivals
+                </span>
+              </div>
+              <h2 className="mt-0 text-2xl font-black tracking-tight text-[#1b1b3a] sm:mt-4 sm:text-3xl">
                 Check What <span className="text-[#ff3f7f]">Arrived</span> Today
               </h2>
               <p className="mt-2 text-sm italic text-slate-500">
@@ -127,16 +141,78 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-              {arrivals.map((product, index) => (
-                <ProductCard key={product._id} product={product} priority={index < 4} />
-              ))}
-            </div>
+            <NewArrivalsCarousel products={arrivals} />
 
             <div className="mt-9 flex justify-center">
               <Link
                 href="/shop?sort=newest"
-                className="inline-flex items-center gap-2 rounded-full bg-toy-orange px-7 py-4 text-xs font-black uppercase tracking-[0.12em] text-white shadow-md shadow-amber-200 transition hover:bg-amber-600"
+                className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
+              >
+                View all
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── New arrivals (copy) ─────────────────────────────────────────── */}
+      {arrivals.length > 0 && (
+        <section className="bg-amber-50/40">
+          <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-3 sm:px-6 sm:py-10 lg:px-8">
+            <div className="text-center">
+              <div className="mb-[7px] sm:mb-0">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
+                  Play Time
+                </span>
+              </div>
+              <h2 className="mt-0 text-2xl font-black tracking-tight text-[#1b1b3a] sm:mt-4 sm:text-3xl">
+                Play Houses <span className="text-[#ff3f7f]">&amp; Tent</span>
+              </h2>
+              <p className="mt-2 text-sm italic text-slate-500">
+                The Favourite Play Spot
+              </p>
+            </div>
+
+            <NewArrivalsCarousel products={arrivals} />
+
+            <div className="mt-9 flex justify-center">
+              <Link
+                href="/shop?sort=newest"
+                className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
+              >
+                View all
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── New arrivals (copy 2) ───────────────────────────────────────── */}
+      {arrivals.length > 0 && (
+        <section className="bg-amber-50/40">
+          <div className="mx-auto max-w-[1400px] px-4 pb-8 pt-3 sm:px-6 sm:py-10 lg:px-8">
+            <div className="text-center">
+              <div className="mb-[7px] sm:mb-0">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
+                  Kids Favourite
+                </span>
+              </div>
+              <h2 className="mt-0 text-2xl font-black tracking-tight text-[#1b1b3a] sm:mt-4 sm:text-3xl">
+                Fun <span className="text-[#ff3f7f]">Toys</span>
+              </h2>
+              <p className="mt-2 text-sm italic text-slate-500">
+                Best items for every Kid
+              </p>
+            </div>
+
+            <NewArrivalsCarousel products={arrivals} />
+
+            <div className="mt-9 flex justify-center">
+              <Link
+                href="/shop?sort=newest"
+                className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
               >
                 View all
                 <span aria-hidden="true">→</span>
@@ -149,59 +225,25 @@ export default async function HomePage() {
     
       {/* ── Collections ─────────────────────────────────────────────────── */}
       {collections.length > 0 && (
-        <section className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+        <section className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
           <div className="flex flex-col items-center text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
-              All collections
-            </span>
-            <h2 className="mt-4 text-2xl font-black tracking-tight text-[#1b1b3a] sm:text-3xl">
+            <div className="mb-[7px] sm:mb-0">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
+                All collections
+              </span>
+            </div>
+            <h2 className="mt-0 text-2xl font-black tracking-tight text-[#1b1b3a] sm:mt-4 sm:text-3xl">
               Explore All Our <span className="text-[#ff3f7f]">Collections</span>
             </h2>
             <p className="mt-2 text-sm italic text-slate-500">Discover A World Of Toy</p>
           </div>
 
-          <div className="no-scrollbar mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 lg:grid lg:grid-cols-3 lg:overflow-visible lg:pb-0">
-            {collections.map((collection) => (
-              <Link
-                key={collection._id}
-                href={`/collections/${collection.slug}`}
-                className="group relative block aspect-[4/3] w-[280px] shrink-0 snap-start overflow-hidden rounded-3xl bg-slate-100 sm:w-[calc((100%_-_1rem)/2)] lg:w-auto lg:shrink"
-              >
-                {collection.image ? (
-                  <Image
-                    src={collection.image}
-                    alt={collection.name}
-                    fill
-                    sizes="(max-width: 640px) 300px, 520px"
-                    className="object-cover transition duration-500 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="absolute inset-0 bg-[#ede9fe]" />
-                )}
-                <div className="absolute inset-0 bg-slate-950/55" />
-
-                <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-3 p-5 sm:p-6">
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-toy-yellow">
-                      {collection.productCount} {collection.productCount === 1 ? "toy" : "toys"}
-                    </p>
-                    <h3 className="mt-1 text-xl font-black uppercase leading-tight tracking-tight text-white sm:text-2xl font-sans">
-                      {collection.name}
-                    </h3>
-                  </div>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-amber-600 transition group-hover:bg-toy-orange group-hover:text-white">
-                    Shop now
-                    <span aria-hidden="true">→</span>
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          <CollectionsCarousel collections={collections} />
 
           <div className="mt-8 flex justify-center">
             <Link
               href="/collections"
-              className="inline-flex items-center gap-2 rounded-full bg-toy-orange px-7 py-4 text-xs font-black uppercase tracking-[0.14em] text-white shadow-md shadow-amber-200 transition hover:bg-amber-600"
+              className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 sm:gap-2 sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.14em]"
             >
               View All Our Collections
               <span aria-hidden="true">→</span>
@@ -227,12 +269,41 @@ export default async function HomePage() {
           </div>
           <Link
             href="/shop"
-            className="shrink-0 rounded-full bg-white px-7 py-3 text-xs font-black uppercase tracking-[0.12em] text-purple-700 transition hover:bg-amber-50"
+            className="shrink-0 rounded-full bg-white px-7 py-3 text-xs font-black uppercase tracking-[0.12em] text-purple-700 shadow-[0_4px_0_0_#3b0764,0_14px_30px_-8px_rgba(0,0,0,0.2)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-[0_6px_0_0_#3b0764,0_20px_38px_-8px_rgba(0,0,0,0.18)] active:translate-y-[4px] active:shadow-[0_0_0_0_#3b0764,0_6px_16px_-6px_rgba(0,0,0,0.14)]"
           >
             Start exploring
           </Link>
         </div>
       </section>
+
+      {/* ── Customer reviews ────────────────────────────────────────────── */}
+      {reviews.length > 0 && (
+        <section className="mx-auto max-w-[1400px] px-4 pb-8 pt-2 sm:px-6 sm:pb-10 sm:pt-3 lg:px-8">
+          <div className="text-center">
+            <div className="mb-[7px] sm:mb-0">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
+                Customer reviews
+              </span>
+            </div>
+            <h2 className="mt-0 text-2xl font-black tracking-tight text-[#1b1b3a] sm:mt-4 sm:text-3xl">
+              What Parents Are <span className="text-[#ff3f7f]">Saying</span>
+            </h2>
+            <p className="mt-2 text-sm italic text-slate-500">
+              Real words from families across Pakistan
+            </p>
+          </div>
+
+          <ReviewsCarousel reviews={reviews}>
+            <Link
+              href="/reviews"
+              className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-md shadow-amber-200 transition hover:bg-amber-600 sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
+            >
+              View all reviews
+              <span aria-hidden="true">→</span>
+            </Link>
+          </ReviewsCarousel>
+        </section>
+      )}
 
       {/* ── Welcome to Octagonetoys ─────────────────────────────────────── */}
       <WelcomeSection />

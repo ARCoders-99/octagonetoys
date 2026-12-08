@@ -8,7 +8,7 @@ import { useCart } from "@/components/providers/CartProvider";
 import { useSettings } from "@/components/providers/SettingsProvider";
 
 const ANNOUNCEMENTS = [
-  { before: "Free ", word: "Delivery", after: " on Orders Above Rs. 3,999", color: "#4ade80" },
+  { before: "Free ", word: "Delivery", after: " on Advance Payment", color: "#4ade80" },
   { before: "", word: "Trusted", after: " by Thousands of Pakistani Families", color: "#fbd04e" },
   { before: "Easy Return & ", word: "Exchange", after: "", color: "#ff3f7f" },
 ];
@@ -56,13 +56,35 @@ function IconTruck() {
 function CapsuleAnnouncement() {
   return (
     <div className="px-2 pb-2 pt-2 sm:px-4 sm:pb-2.5 sm:pt-2.5">
-      <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-full bg-[#7232dc] px-3 py-2 text-white sm:flex-nowrap sm:gap-x-3 sm:px-8 sm:py-2.5">
-        <p className="text-center text-[11px] font-bold leading-tight sm:text-[14px]">
-          Pay via <span style={{ color: "#ff3f7f" }}>JazzCash</span>,{" "}
-          <span style={{ color: "#4ade80" }}>Easypaisa</span> or{" "}
-          <span className="font-bold text-white">Bank Transfer</span> and get
+      {/* Mobile: two-line banner */}
+      <div className="mx-auto flex max-w-[1400px] flex-col items-center gap-1 rounded-2xl bg-[#7232dc] px-2.5 py-2.5 text-white sm:hidden">
+        <p className="whitespace-nowrap text-center text-[13px] font-bold leading-tight">
+          Pay in advance via <span style={{ color: "#ff3f7f" }}>JazzCash</span>,{" "}
+          <span style={{ color: "#4ade80" }}>Easypaisa</span> or
         </p>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#fbd04e] px-3 py-1 text-[10px] font-black uppercase leading-none tracking-[0.08em] text-[#1b1b3a] sm:px-4 sm:py-1.5 sm:text-[11px]">
+        <div className="flex items-center justify-center gap-2 text-[13px] font-bold leading-none">
+          <span style={{ color: "#fbd04e" }}>Bank Transfer</span>
+          <span aria-hidden="true" className="text-[15px] font-black leading-none text-[#fbd04e]">
+            +
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fbd04e] px-3 py-1.5 text-[10px] font-black uppercase leading-none tracking-[0.06em] text-[#1b1b3a]">
+            <IconTruck />
+            Free Delivery
+          </span>
+        </div>
+      </div>
+
+      {/* Desktop: single-line capsule */}
+      <div className="mx-auto hidden max-w-[1400px] flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-full bg-[#7232dc] px-3 py-2 text-white sm:flex sm:flex-nowrap sm:gap-x-3 sm:px-8 sm:py-2.5">
+        <p className="text-center text-[14px] font-bold leading-tight">
+          Pay in advance via <span style={{ color: "#ff3f7f" }}>JazzCash</span>,{" "}
+          <span style={{ color: "#4ade80" }}>Easypaisa</span> or{" "}
+          <span className="font-bold text-white">Bank Transfer</span>
+        </p>
+        <span aria-hidden="true" className="text-[16px] font-black leading-none text-[#fbd04e]">
+          +
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#fbd04e] px-4 py-1.5 text-[11px] font-black uppercase leading-none tracking-[0.08em] text-[#1b1b3a]">
           <IconTruck />
           Free Delivery
         </span>
@@ -85,7 +107,7 @@ function BrandMark({ className = "", priority = false }) {
   );
 }
 
-function IconSearch({ className = "h-7 w-7" }) {
+function IconSearch({ className = "h-6 w-6 sm:h-7 sm:w-7" }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
       <circle cx="11" cy="11" r="7" />
@@ -96,7 +118,7 @@ function IconSearch({ className = "h-7 w-7" }) {
 
 function IconUser() {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-7 w-7">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6 sm:h-7 sm:w-7">
       <circle cx="12" cy="7.5" r="3.8" />
       <path
         d="M4.5 20v-2.2a4.8 4.8 0 0 1 4.8-4.8h5.4a4.8 4.8 0 0 1 4.8 4.8V20H4.5Z"
@@ -106,9 +128,9 @@ function IconUser() {
   );
 }
 
-function IconCart() {
+function IconCart({ className = "h-6 w-6 sm:h-7 sm:w-7" }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-7 w-7">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={className}>
       <path
         d="M3.5 3.5h2l2.3 10.7a1.7 1.7 0 0 0 1.7 1.3h8a1.7 1.7 0 0 0 1.7-1.3L21 7H6"
         strokeLinecap="round"
@@ -120,9 +142,23 @@ function IconCart() {
   );
 }
 
-function IconMenu() {
+function IconGift({ className = "h-5 w-5" }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="h-7 w-7">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={className}>
+      <path d="M4 11h16v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19.5V11Z" strokeLinejoin="round" />
+      <path d="M3 7.5h18V11H3z" strokeLinejoin="round" />
+      <path d="M12 7.5V21" />
+      <path
+        d="M12 7.5S10.8 3 8.4 3a2.2 2.2 0 0 0 0 4.5H12Zm0 0S13.2 3 15.6 3a2.2 2.2 0 0 1 0 4.5H12Z"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function IconMenu({ className = "h-6 w-6 sm:h-7 sm:w-7" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={className}>
       <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
     </svg>
   );
@@ -186,25 +222,25 @@ export default function Header({ collections = [] }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white">
-        {/* Announcement bar — admin picks one style in Settings */}
-        {announcementStyle === "marquee" ? (
-          <div
-            className="announcement-marquee bg-toy-purple text-white"
-            aria-label="Store announcements"
-          >
-            <AnnouncementGroup />
-            <AnnouncementGroup hidden />
-          </div>
-        ) : (
-          <div className="bg-white" aria-label="Store announcements">
-            <CapsuleAnnouncement />
-          </div>
-        )}
+      {/* Announcement bar — scrolls away with the page */}
+      {announcementStyle === "marquee" ? (
+        <div
+          className="announcement-marquee bg-toy-purple text-white"
+          aria-label="Store announcements"
+        >
+          <AnnouncementGroup />
+          <AnnouncementGroup hidden />
+        </div>
+      ) : (
+        <div className="bg-white" aria-label="Store announcements">
+          <CapsuleAnnouncement />
+        </div>
+      )}
 
-        {/* Main header */}
+      {/* Main header — stays sticky while scrolling */}
+      <header className="sticky top-0 z-40 bg-white">
         <div className="border-b border-slate-200">
-          <div className="mx-auto flex h-[72px] max-w-[1400px] items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
+          <div className="relative mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:h-20 sm:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
@@ -215,8 +251,12 @@ export default function Header({ collections = [] }) {
               <IconMenu />
             </button>
 
-            <Link href="/" className="shrink-0" aria-label="Octagonetoys home">
-              <BrandMark className="h-16 sm:h-[68px]" priority />
+            <Link
+              href="/"
+              className="absolute left-1/2 top-1/2 shrink-0 -translate-x-1/2 -translate-y-1/2 lg:static lg:translate-x-0 lg:translate-y-0"
+              aria-label="Octagonetoys home"
+            >
+              <BrandMark className="h-12 sm:h-[68px]" priority />
             </Link>
 
             <nav
@@ -257,7 +297,7 @@ export default function Header({ collections = [] }) {
 
               <Link
                 href="/account"
-                className="grid h-11 w-11 place-items-center rounded-full text-slate-800 transition hover:bg-slate-100 sm:h-12 sm:w-12"
+                className="hidden h-11 w-11 place-items-center rounded-full text-slate-800 transition hover:bg-slate-100 lg:grid lg:h-12 lg:w-12"
                 aria-label="My account"
               >
                 <IconUser />
@@ -420,6 +460,88 @@ export default function Header({ collections = [] }) {
           </div>
         </aside>
       </div>
+
+      {/* Sticky bottom navigation — phones and tablets only */}
+      <nav
+        aria-label="Quick navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
+        <div className="mx-auto grid max-w-md grid-cols-4 items-end gap-1 px-2 pb-1.5 pt-2 sm:max-w-xl">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="flex flex-col items-center gap-1 rounded-2xl px-1 py-1 text-center transition active:scale-95"
+            aria-label="Open menu"
+            aria-expanded={mobileOpen}
+          >
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-[#f4edff] text-toy-purple">
+              <IconMenu className="h-5 w-5" />
+            </span>
+            <span className="text-[11px] font-bold leading-none text-slate-700">Menu</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openCart}
+            className="flex flex-col items-center gap-1 rounded-2xl px-1 py-1 text-center transition active:scale-95"
+            aria-label={`Open cart, ${count} items`}
+          >
+            <span
+              className={`relative grid h-10 w-10 place-items-center rounded-full ${
+                pathname === "/cart" ? "bg-toy-purple text-white" : "bg-[#f4edff] text-toy-purple"
+              }`}
+            >
+              <IconCart className="h-5 w-5" />
+              {count > 0 && (
+                <span className="absolute -right-1 -top-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff4d1c] px-1 text-[10px] font-black leading-none text-white ring-2 ring-white">
+                  {count > 99 ? "99+" : count}
+                </span>
+              )}
+            </span>
+            <span className="text-[11px] font-bold leading-none text-slate-700">Cart</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setSearchOpen(true);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="flex flex-col items-center gap-1 rounded-2xl px-1 py-1 text-center transition active:scale-95"
+            aria-label="Search products"
+            aria-expanded={searchOpen}
+          >
+            <span
+              className={`grid h-10 w-10 place-items-center rounded-full ${
+                searchOpen ? "bg-toy-purple text-white" : "bg-[#f4edff] text-toy-purple"
+              }`}
+            >
+              <IconSearch className="h-5 w-5" />
+            </span>
+            <span className="text-[11px] font-bold leading-none text-slate-700">Search</span>
+          </button>
+
+          <Link
+            href="/collections"
+            className="flex flex-col items-center gap-1 rounded-2xl px-1 py-1 text-center transition active:scale-95"
+            aria-label="Browse collections"
+          >
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-toy-purple text-white shadow-sm shadow-purple-300">
+              <IconGift className="h-5 w-5" />
+            </span>
+            <span
+              className={`text-[11px] font-bold leading-none ${
+                pathname === "/collections" || pathname.startsWith("/collections/")
+                  ? "text-toy-purple"
+                  : "text-slate-700"
+              }`}
+            >
+              Collection
+            </span>
+          </Link>
+        </div>
+      </nav>
     </>
   );
 }

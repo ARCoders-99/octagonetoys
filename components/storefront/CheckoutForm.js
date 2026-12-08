@@ -2,17 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/providers/CartProvider";
 import { useSettings } from "@/components/providers/SettingsProvider";
 import { formatPrice } from "@/lib/format";
+import { isAdvancePaymentMethod } from "@/lib/constants";
 
 const PAYMENT_OPTIONS = [
-  { value: "cod", label: "Cash on delivery", hint: "Pay when your toys arrive" },
-  { value: "bank_transfer", label: "Bank transfer", hint: "We will share account details" },
-  { value: "jazzcash", label: "JazzCash", hint: "We will send a payment request" },
-  { value: "easypaisa", label: "Easypaisa", hint: "We will send a payment request" },
+  { value: "cod", label: "Cash on delivery", hint: "Pay when your toys arrive · delivery fee applies" },
+  { value: "bank_transfer", label: "Bank transfer", hint: "Pay in advance · free delivery" },
+  { value: "jazzcash", label: "JazzCash", hint: "Pay in advance · free delivery" },
+  { value: "easypaisa", label: "Easypaisa", hint: "Pay in advance · free delivery" },
 ];
 
 const EMPTY_ADDRESS = {
@@ -53,14 +54,9 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const shipping = subtotal >= settings.freeShippingThreshold ? 0 : settings.shippingFee;
+  const shipping = isAdvancePaymentMethod(paymentMethod) ? 0 : settings.shippingFee;
   const discountAmount = discount?.discountAmount || 0;
   const total = Math.max(0, subtotal + shipping - discountAmount);
-
-  const missingForFreeShipping = useMemo(
-    () => Math.max(0, settings.freeShippingThreshold - subtotal),
-    [settings.freeShippingThreshold, subtotal]
-  );
 
   const updateAddress = (event) => {
     const { name, value } = event.target;
@@ -438,11 +434,11 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                 <dd className="font-semibold">−{formatPrice(discountAmount)}</dd>
               </div>
             )}
-            {shipping > 0 && (
-              <p className="rounded-2xl bg-white px-3 py-2 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
-                Add {formatPrice(missingForFreeShipping)} more for free delivery.
-              </p>
-            )}
+            <p className="rounded-2xl bg-white px-3 py-2 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
+              {shipping > 0
+                ? "Pay in advance with bank transfer, JazzCash or Easypaisa for free delivery."
+                : "Delivery is free because this is an advance payment."}
+            </p>
             <div className="flex justify-between border-t border-amber-200/70 pt-3 text-base font-black text-slate-900">
               <dt>Total</dt>
               <dd>{formatPrice(total)}</dd>

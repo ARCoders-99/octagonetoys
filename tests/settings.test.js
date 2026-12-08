@@ -12,7 +12,6 @@ test("normalizeSettings falls back to defaults for an empty document", () => {
   assert.equal(settings.storeName, DEFAULT_STORE_SETTINGS.storeName);
   assert.equal(settings.storeEmail, DEFAULT_STORE_SETTINGS.storeEmail);
   assert.equal(settings.shippingFee, DEFAULT_STORE_SETTINGS.shippingFee);
-  assert.equal(settings.freeShippingThreshold, DEFAULT_STORE_SETTINGS.freeShippingThreshold);
   assert.deepEqual(settings.socialLinks, DEFAULT_STORE_SETTINGS.socialLinks);
 });
 
@@ -33,22 +32,18 @@ test("normalizeSettings trims text and blanks fall back to defaults", () => {
 test("normalizeSettings keeps money as integer paisa", () => {
   const settings = normalizeSettings({
     shippingFee: 250.6,
-    freeShippingThreshold: "399900",
   });
 
   assert.equal(settings.shippingFee, 251);
-  assert.equal(settings.freeShippingThreshold, 399900);
   assert.ok(Number.isInteger(settings.shippingFee));
 });
 
 test("normalizeSettings rejects invalid money values", () => {
   const settings = normalizeSettings({
     shippingFee: -10,
-    freeShippingThreshold: "not-a-number",
   });
 
   assert.equal(settings.shippingFee, DEFAULT_STORE_SETTINGS.shippingFee);
-  assert.equal(settings.freeShippingThreshold, DEFAULT_STORE_SETTINGS.freeShippingThreshold);
 });
 
 test("normalizeSettings merges social links one network at a time", () => {

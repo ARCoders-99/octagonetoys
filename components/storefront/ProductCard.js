@@ -3,9 +3,9 @@ import Link from "next/link";
 import AddToCartButton from "./AddToCartButton";
 import { effectivePrice, formatPrice, isSaleActive, salePercent, stockLabel } from "@/lib/format";
 
-function Star({ filled }) {
+function Star({ filled, className = "h-4 w-4" }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
       <path
         d="M12 3.4l2.6 5.3 5.9.86-4.27 4.16 1.01 5.87L12 16.82l-5.24 2.77 1.01-5.87L3.5 9.56l5.9-.86z"
         fill={filled ? "currentColor" : "none"}
@@ -20,13 +20,13 @@ function Star({ filled }) {
 function Stars({ rating = 0, count = 0 }) {
   const filled = Math.round(Number(rating) || 0);
   return (
-    <div className="flex items-center justify-center gap-2">
-      <span className="flex items-center gap-0.5 text-amber-400">
+    <div className="flex items-center justify-center gap-1 sm:gap-2">
+      <span className="flex shrink-0 items-center gap-0.5 text-amber-400">
         {[0, 1, 2, 3, 4].map((i) => (
-          <Star key={i} filled={i < filled} />
+          <Star key={i} filled={i < filled} className="h-3 w-3 sm:h-4 sm:w-4" />
         ))}
       </span>
-      <span className="text-[12px] font-medium text-slate-500">
+      <span className="whitespace-nowrap text-[10px] font-medium text-slate-500 sm:text-[12px]">
         {count > 0 ? `${count} ${count === 1 ? "review" : "reviews"}` : "0 reviews"}
       </span>
     </div>
@@ -95,7 +95,7 @@ export default function ProductCard({ product, priority = false }) {
 
       <div className="flex flex-1 flex-col px-0.5 pt-3">
         <Link href={`/product/${product.slug}`} className="text-center">
-          <h3 className="line-clamp-2 text-[13px] font-bold leading-snug text-slate-900 transition group-hover:text-toy-purple sm:text-sm font-sans">
+          <h3 className="line-clamp-2 min-h-[2.75em] text-[13px] font-bold leading-snug text-slate-900 transition group-hover:text-toy-purple sm:text-sm font-sans">
             {product.name}
           </h3>
         </Link>
@@ -105,7 +105,7 @@ export default function ProductCard({ product, priority = false }) {
         </div>
 
         <div className="mt-auto flex items-baseline justify-center gap-2 pt-2.5">
-          <p className="text-[15px] font-black text-red-600 sm:text-base">{formatPrice(price)}</p>
+          <p className="text-[15px] font-bold text-red-600 sm:text-base">{formatPrice(price)}</p>
           {sale && (
             <p className="text-[12px] font-medium text-slate-400 line-through">
               {formatPrice(product.price)}

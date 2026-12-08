@@ -25,6 +25,26 @@ export function CartIcon({ className = "h-4 w-4" }) {
   );
 }
 
+function BagIcon({ className = "h-[18px] w-[18px]" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M5.5 8h13l-.9 12.4a.6.6 0 0 1-.6.6H7a.6.6 0 0 1-.6-.6L5.5 8Z"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M9 8V6a3 3 0 0 1 6 0v2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 function Spinner() {
   return (
     <svg viewBox="0 0 24 24" className="h-4 w-4 animate-spin" aria-hidden="true">
@@ -65,7 +85,7 @@ export default function AddToCartButton({ product, compact = false, className = 
   };
 
   const base = compact
-    ? "inline-flex h-10 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-[11px] font-black uppercase tracking-wide"
+    ? "inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[10px] font-bold uppercase leading-none tracking-tight sm:h-10 sm:px-2.5 sm:py-0 sm:leading-normal"
     : "inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-black uppercase tracking-wide";
 
   if (outOfStock) {
@@ -75,7 +95,7 @@ export default function AddToCartButton({ product, compact = false, className = 
         disabled
         className={`${base} cursor-not-allowed bg-slate-100 text-slate-400 ${className}`}
       >
-        <CartIcon />
+        <BagIcon />
         Sold out
       </button>
     );
@@ -101,7 +121,7 @@ export default function AddToCartButton({ product, compact = false, className = 
         </>
       ) : (
         <>
-          <CartIcon />
+          <BagIcon />
           {added ? "Added ✓" : "Add to cart"}
         </>
       )}
