@@ -99,7 +99,7 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="mt-8 grid grid-cols-4 justify-center justify-items-center gap-x-2 gap-y-6 sm:grid-cols-[repeat(4,auto)] sm:gap-x-6 sm:gap-y-10">
+        <div className="mt-8 grid grid-cols-4 justify-center justify-items-center gap-x-2 gap-y-6 sm:grid-cols-[repeat(4,auto)] sm:gap-x-3 sm:gap-y-6 lg:gap-x-6 lg:gap-y-10">
           {AGE_BUCKETS.map((bucket) => (
             <Link
               key={bucket.value}
@@ -107,15 +107,15 @@ export default async function HomePage() {
               className="group flex flex-col items-center text-center"
             >
               <span
-                className="grid h-16 w-16 place-items-center rounded-full text-white shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:scale-105 sm:h-36 sm:w-36"
+                className="grid h-16 w-16 place-items-center rounded-full text-white shadow-lg transition duration-300 group-hover:-translate-y-1 group-hover:scale-105 sm:h-28 sm:w-28 lg:h-36 lg:w-36"
                 style={{ backgroundColor: bucket.color, boxShadow: `0 14px 30px -12px ${bucket.color}` }}
               >
                 <span className="flex flex-col items-center leading-none">
-                  <span className="text-lg font-black sm:text-3xl">{bucket.age}</span>
-                  <span className="mt-0.5 text-[8px] font-black uppercase tracking-[0.18em] sm:mt-1 sm:text-[10px] sm:tracking-[0.22em]">Years</span>
+                  <span className="text-lg font-black sm:text-2xl lg:text-3xl">{bucket.age}</span>
+                  <span className="mt-0.5 text-[8px] font-black uppercase tracking-[0.18em] sm:mt-1 sm:text-[9px] sm:tracking-[0.22em] lg:text-[10px]">Years</span>
                 </span>
               </span>
-              <span className="mt-2 text-[11px] font-bold text-slate-800 group-hover:text-amber-600 sm:mt-3 sm:text-sm">
+              <span className="mt-2 text-[11px] font-bold text-slate-800 group-hover:text-amber-600 sm:mt-2 sm:text-xs lg:mt-3 lg:text-sm">
                 {bucket.label}
               </span>
             </Link>
@@ -126,7 +126,7 @@ export default async function HomePage() {
       {/* ── New arrivals ────────────────────────────────────────────────── */}
       {arrivals.length > 0 && (
         <section className="bg-amber-50/40">
-          <div className="mx-auto max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:py-6 lg:px-8">
+          <div className="mx-auto max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:py-4 lg:px-8 lg:py-6">
             <div className="text-center">
               <div className="mb-[7px] sm:mb-0">
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
@@ -146,7 +146,7 @@ export default async function HomePage() {
             <div className="mt-9 flex justify-center">
               <Link
                 href="/shop?sort=newest"
-                className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
+                className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-6 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
               >
                 View all
                 <span aria-hidden="true">→</span>
@@ -159,7 +159,7 @@ export default async function HomePage() {
       {/* ── New arrivals (copy) ─────────────────────────────────────────── */}
       {arrivals.length > 0 && (
         <section className="bg-amber-50/40">
-          <div className="mx-auto max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:py-6 lg:px-8">
+          <div className="mx-auto max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:py-4 lg:px-8 lg:py-6">
             <div className="text-center">
               <div className="mb-[7px] sm:mb-0">
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
@@ -179,7 +179,7 @@ export default async function HomePage() {
             <div className="mt-9 flex justify-center">
               <Link
                 href="/shop?sort=newest"
-                className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
+                className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-6 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
               >
                 View all
                 <span aria-hidden="true">→</span>
@@ -192,7 +192,7 @@ export default async function HomePage() {
       {/* ── New arrivals (copy 2) ───────────────────────────────────────── */}
       {arrivals.length > 0 && (
         <section className="bg-amber-50/40">
-          <div className="mx-auto max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:py-6 lg:px-8">
+          <div className="mx-auto max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:py-4 lg:px-8 lg:py-6">
             <div className="text-center">
               <div className="mb-[7px] sm:mb-0">
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
@@ -212,7 +212,7 @@ export default async function HomePage() {
             <div className="mt-9 flex justify-center">
               <Link
                 href="/shop?sort=newest"
-                className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
+                className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-6 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
               >
                 View all
                 <span aria-hidden="true">→</span>
@@ -243,7 +243,7 @@ export default async function HomePage() {
           <div className="mt-8 flex justify-center">
             <Link
               href="/collections"
-              className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.14em]"
+              className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-6 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.14em]"
             >
               View All Our Collections
               <span aria-hidden="true">→</span>
@@ -278,7 +278,7 @@ export default async function HomePage() {
 
       {/* ── Customer reviews ────────────────────────────────────────────── */}
       {reviews.length > 0 && (
-        <section className="mx-auto max-w-[1400px] px-4 pb-8 pt-2 sm:px-6 sm:pb-10 sm:pt-3 lg:px-8">
+        <section className="mx-auto max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:pb-6 sm:pt-3 lg:px-8 lg:pb-6">
           <div className="text-center">
             <div className="mb-[7px] sm:mb-0">
               <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
@@ -296,9 +296,10 @@ export default async function HomePage() {
           <ReviewsCarousel reviews={reviews}>
             <Link
               href="/reviews"
-              className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
+              className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-6 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
             >
-              View all reviews
+              <span className="whitespace-nowrap max-[320px]:hidden">View all reviews</span>
+              <span className="whitespace-nowrap min-[321px]:hidden">All Reviews</span>
               <span aria-hidden="true">→</span>
             </Link>
           </ReviewsCarousel>

@@ -3,9 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/providers/CartProvider";
 import { useSettings } from "@/components/providers/SettingsProvider";
+import { DEFAULT_STORE_SETTINGS } from "@/lib/constants";
+import { effectivePrice, formatPrice } from "@/lib/format";
+import { SOCIAL_NETWORKS, SocialIcon } from "./SocialIcon";
 
 const ANNOUNCEMENTS = [
   { before: "Free ", word: "Delivery", after: " on Advance Payment", color: "#4ade80" },
@@ -173,11 +176,11 @@ function IconClose() {
 }
 
 const MENU_LINKS = [
+  { href: "/", label: "Home" },
   { href: "/shop", label: "Shop all toys" },
   { href: "/collections", label: "Collections" },
   { href: "/shop?sort=newest", label: "New arrivals" },
   { href: "/cart", label: "Cart" },
-  { href: "/account", label: "My account" },
 ];
 
 const DESKTOP_LINKS = [
@@ -201,14 +204,70 @@ export default function Header({ collections = [] }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const menuSearchRef = useRef(null);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState([]);
+  const [searching, setSearching] = useState(false);
   const featuredCollections = collections.slice(0, 8);
   const announcementStyle = settings?.announcementStyle === "marquee" ? "marquee" : "capsule";
+  const socialLinks = SOCIAL_NETWORKS.map((network) => ({
+    network,
+    href:
+      settings.socialLinks?.[network] ||
+      DEFAULT_STORE_SETTINGS.socialLinks?.[network] ||
+      "",
+  })).filter((item) => item.href);
 
   // Close the drawer whenever the route changes.
   useEffect(() => {
     setMobileOpen(false);
     setSearchOpen(false);
+    setQuery("");
+    setResults([]);
   }, [pathname]);
+
+  // Clear the search box and suggestions when the panel closes.
+  useEffect(() => {
+    if (searchOpen) return;
+    setQuery("");
+    setResults([]);
+    setSearching(false);
+  }, [searchOpen]);
+
+  // Debounced live suggestions. The API search is case-insensitive and covers
+  // product names, descriptions, tags and SKUs.
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+    const term = query.trim();
+    if (!term) {
+      setResults([]);
+      setSearching(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setSearching(true);
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `/api/products?q=${encodeURIComponent(term)}&limit=6`,
+          { signal: controller.signal }
+        );
+        const data = await response.json();
+        if (!response.ok || !data?.ok) throw new Error("Search failed");
+        setResults(Array.isArray(data.products) ? data.products : []);
+      } catch (error) {
+        if (error.name !== "AbortError") setResults([]);
+      } finally {
+        if (!controller.signal.aborted) setSearching(false);
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, searchOpen]);
 
   // Lock body scroll while the drawer is open.
   useEffect(() => {
@@ -274,8 +333,8 @@ export default function Header({ collections = [] }) {
                     href={link.href}
                     className={`rounded-full px-3.5 py-2 text-[15px] font-bold transition ${
                       active
-                        ? "bg-amber-50 text-toy-orange"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-toy-orange"
+                        ? "bg-[#f4edff] text-toy-purple"
+                        : "text-slate-700 hover:bg-slate-50 hover:text-toy-purple"
                     }`}
                   >
                     {link.label}
@@ -329,16 +388,90 @@ export default function Header({ collections = [] }) {
                 <input
                   name="q"
                   autoFocus
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") setSearchOpen(false);
+                  }}
                   placeholder="Search toys, blocks, RC cars…"
-                  className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
+                  autoComplete="off"
+                  className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
                 />
                 <button
                   type="submit"
-                  className="rounded-full bg-toy-orange px-5 py-2 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep"
+                  className="rounded-full bg-toy-purple px-5 py-2 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-toy-purple/90"
                 >
                   Search
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                  aria-label="Close search"
+                >
+                  <IconClose />
+                </button>
               </form>
+
+              {query.trim() && (
+                <div className="mx-auto max-w-[1400px] px-4 pb-3 sm:px-6 lg:px-8">
+                  <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+                    {searching && results.length === 0 ? (
+                      <p className="px-4 py-3 text-xs font-semibold text-slate-500">Searching…</p>
+                    ) : results.length === 0 ? (
+                      <p className="px-4 py-3 text-xs font-semibold text-slate-500">
+                        No products match &ldquo;{query.trim()}&rdquo;. Try another word.
+                      </p>
+                    ) : (
+                      <ul className="max-h-[60vh] divide-y divide-slate-100 overflow-y-auto">
+                        {results.map((product) => (
+                          <li key={product._id}>
+                            <Link
+                              href={`/product/${product.slug}`}
+                              onClick={() => setSearchOpen(false)}
+                              className="flex items-center gap-3 px-3 py-2.5 transition hover:bg-slate-50"
+                            >
+                              <span className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50">
+                                {product.images?.[0]?.url ? (
+                                  <Image
+                                    src={product.images[0].url}
+                                    alt={product.images[0].alt || product.name}
+                                    fill
+                                    sizes="48px"
+                                    className="object-cover"
+                                  />
+                                ) : (
+                                  <span className="text-lg">🧸</span>
+                                )}
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-[13px] font-bold text-slate-900">
+                                  {product.name}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] font-semibold text-slate-500">
+                                  {formatPrice(effectivePrice(product))}
+                                </span>
+                              </span>
+                              <span aria-hidden="true" className="shrink-0 text-sm text-slate-400">
+                                →
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {results.length > 0 && (
+                      <Link
+                        href={`/shop?q=${encodeURIComponent(query.trim())}`}
+                        onClick={() => setSearchOpen(false)}
+                        className="block border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-center text-[11px] font-black uppercase tracking-wide text-toy-purple transition hover:bg-slate-100"
+                      >
+                        See all results →
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -363,18 +496,61 @@ export default function Header({ collections = [] }) {
             mobileOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-            <Link href="/" onClick={() => setMobileOpen(false)} aria-label="Octagonetoys home">
-              <BrandMark className="h-12" />
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMobileOpen(false)}
-              className="grid h-10 w-10 place-items-center rounded-full text-slate-700 hover:bg-slate-100"
-              aria-label="Close menu"
+          <div className="border-b border-slate-200 px-4 py-3">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+              <button
+                type="button"
+                onClick={() => menuSearchRef.current?.focus()}
+                className="grid h-10 w-10 place-items-center justify-self-start rounded-full bg-[#f4edff] text-toy-purple transition hover:bg-toy-purple hover:text-white"
+                aria-label="Search for toys"
+              >
+                <IconSearch className="h-5 w-5" />
+              </button>
+              <Link
+                href="/"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Octagonetoys home"
+                className="justify-self-center"
+              >
+                <BrandMark className="h-11" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                className="grid h-10 w-10 place-items-center justify-self-end rounded-full text-slate-700 hover:bg-slate-100"
+                aria-label="Close menu"
+              >
+                <IconClose />
+              </button>
+            </div>
+
+            <form
+              action="/shop"
+              method="get"
+              onSubmit={() => setMobileOpen(false)}
+              className="mt-3"
             >
-              <IconClose />
-            </button>
+              <div className="flex items-center gap-2 rounded-full bg-[#f4edff] px-4 py-2.5 ring-1 ring-purple-200">
+                <IconSearch className="h-4 w-4 shrink-0 text-toy-purple" />
+                <input
+                  ref={menuSearchRef}
+                  type="search"
+                  name="q"
+                  placeholder="Search for toys"
+                  aria-label="Search for toys"
+                  className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-toy-purple outline-none placeholder:text-toy-purple"
+                />
+                <button
+                  type="submit"
+                  aria-label="Submit search"
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-toy-purple text-white transition hover:bg-toy-purple/90"
+                >
+                  <span aria-hidden="true" className="text-sm font-black leading-none">
+                    →
+                  </span>
+                </button>
+              </div>
+            </form>
           </div>
 
           <nav className="flex-1 overflow-y-auto px-5 py-5">
@@ -384,7 +560,11 @@ export default function Header({ collections = [] }) {
                   <Link
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className="block rounded-xl px-3 py-2.5 text-[15px] font-bold text-slate-800 transition hover:bg-amber-50 hover:text-amber-700"
+                    className={`block rounded-xl px-3 py-2.5 text-[15px] font-bold transition ${
+                      link.href === "/"
+                        ? "text-toy-purple hover:bg-amber-50 hover:text-toy-orange"
+                        : "text-slate-800 hover:bg-amber-50 hover:text-amber-700"
+                    }`}
                   >
                     {link.label}
                   </Link>
@@ -442,7 +622,7 @@ export default function Header({ collections = [] }) {
               <Link
                 href="/shop"
                 onClick={() => setMobileOpen(false)}
-                className="mt-3 inline-flex rounded-full bg-toy-orange px-4 py-2 text-xs font-black uppercase tracking-wide text-white"
+                className="mt-3 inline-flex rounded-full bg-toy-orange px-4 py-2 text-xs font-bold uppercase tracking-wide text-white"
               >
                 Start shopping
               </Link>
@@ -450,13 +630,28 @@ export default function Header({ collections = [] }) {
           </nav>
 
           <div className="border-t border-slate-200 px-5 py-4">
-            <Link
-              href="/admin"
-              onClick={() => setMobileOpen(false)}
-              className="text-xs font-semibold text-slate-400 hover:text-slate-700"
-            >
-              Store admin
-            </Link>
+            {socialLinks.length > 0 && (
+              <>
+                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                  Follow us
+                </p>
+                <div className="mt-2 flex items-center gap-2">
+                  {socialLinks.map(({ network, href }) => (
+                    <a
+                      key={network}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-900 transition hover:border-slate-300 hover:bg-slate-50"
+                      aria-label={`Octagonetoys on ${network}`}
+                      title={network[0].toUpperCase() + network.slice(1)}
+                    >
+                      <SocialIcon network={network} />
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         </aside>
       </div>

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import LogoutButton from "@/components/storefront/LogoutButton";
 import AccountSettings from "@/components/storefront/AccountSettings";
 import { requireUser } from "@/lib/server/session";
@@ -13,7 +12,6 @@ export const metadata = { title: "My account" };
 
 export default async function AccountPage() {
   const session = await requireUser("/account");
-  if (session.role === "admin") redirect("/admin");
 
   let account = null;
   try {

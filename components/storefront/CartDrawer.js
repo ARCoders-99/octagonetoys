@@ -78,8 +78,8 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
-        className={`font-cart absolute right-0 top-0 z-10 flex h-full w-full max-w-[430px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out ${
-          drawerOpen ? "translate-x-0" : "translate-x-full"
+        className={`font-cart absolute bottom-2 right-2 top-2 z-10 flex w-[86vw] max-w-[430px] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl transition-transform duration-300 ease-out sm:bottom-3 sm:right-3 sm:top-3 ${
+          drawerOpen ? "translate-x-0" : "translate-x-[110%]"
         }`}
       >
         <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">

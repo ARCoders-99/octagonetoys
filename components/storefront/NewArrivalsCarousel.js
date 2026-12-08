@@ -3,11 +3,33 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import ProductCard from "./ProductCard";
 
-// Two and a half cards visible on phones/tablets so the next card peeks in,
-// four on desktop.
-function visibleCountForWidth(width) {
-  return width >= 1024 ? 4 : 2.5;
+function Chevron({ direction = "right" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={`h-4 w-4 ${direction === "left" ? "rotate-180" : ""}`}
+    >
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
 }
+
+// Two and a half cards visible on phones, three and a half on tablets and four
+// on desktop. The extra half card lets the next item peek in at every size.
+function visibleCountForWidth(width) {
+  if (width >= 1024) return 4;
+  if (width >= 640) return 3.5;
+  return 2.5;
+}
+
+const arrowClass =
+  "absolute top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-md backdrop-blur transition hover:bg-toy-orange hover:text-white disabled:cursor-not-allowed disabled:opacity-30 sm:grid sm:h-10 sm:w-10";
 
 export default function NewArrivalsCarousel({ products = [] }) {
   const trackRef = useRef(null);
@@ -17,8 +39,8 @@ export default function NewArrivalsCarousel({ products = [] }) {
   const [index, setIndex] = useState(0);
 
   // Each swipe advances exactly one product. The final usable position keeps
-  // the last full cards on screen (a 2.5-card viewport needs three card starts
-  // to reach the final pair, so round up the visible count here).
+  // the last full cards on screen (a fractional viewport needs an extra card
+  // start to reach the final full set, so round up the visible count here).
   const maxIndex = Math.max(0, products.length - Math.ceil(visible));
   const totalDots = maxIndex + 1;
 
@@ -87,24 +109,17 @@ export default function NewArrivalsCarousel({ products = [] }) {
     };
   }, [syncIndex]);
 
-  const goToDot = (dot) => {
-    const measured = measure();
-    if (!measured) return;
-    const { track, step, maxScroll } = measured;
-    // The last dot aligns the final card to the end of the viewport so the
-    // last product is shown completely; earlier dots align card starts.
-    const target = dot === maxIndex ? maxScroll : Math.max(0, Math.min(maxScroll, step * dot));
-
-    // Give instant feedback, then let syncIndex correct it once settled.
-    setIndex(Math.min(maxIndex, Math.max(0, dot)));
+  const animateTo = (target) => {
+    const track = trackRef.current;
+    if (!track) return;
 
     // Chrome cancels a smooth programmatic scroll inside a mandatory snap
     // container and snaps back to the current card. Disable snapping while the
-    // dot animation runs, then restore it so swiping still snaps.
+    // animation runs, then restore it so swiping still snaps.
     clearTimeout(restoreTimer.current);
     if (restoreSnap.current) {
-      // A second dot click interrupted the first animation. Cancel its cleanup
-      // so its stale closure cannot leave snapping disabled.
+      // A second action interrupted the first animation. Cancel its cleanup so
+      // its stale closure cannot leave snapping disabled.
       track.removeEventListener("scrollend", restoreSnap.current);
       restoreSnap.current = null;
     }
@@ -127,26 +142,69 @@ export default function NewArrivalsCarousel({ products = [] }) {
     track.scrollTo({ left: target, behavior: "smooth" });
   };
 
+  const goToDot = (dot) => {
+    const measured = measure();
+    if (!measured) return;
+    const { step, maxScroll } = measured;
+    // The last dot aligns the final card to the end of the viewport so the
+    // last product is shown completely; earlier dots align card starts.
+    const target = dot === maxIndex ? maxScroll : Math.max(0, Math.min(maxScroll, step * dot));
+
+    // Give instant feedback, then let syncIndex correct it once settled.
+    setIndex(Math.min(maxIndex, Math.max(0, dot)));
+    animateTo(target);
+  };
+
+  const scrollByStep = (direction) => {
+    const measured = measure();
+    if (!measured) return;
+    const { track, step, maxScroll } = measured;
+    const target = Math.max(0, Math.min(maxScroll, track.scrollLeft + step * direction));
+
+    setIndex((previous) => Math.min(maxIndex, Math.max(0, previous + direction)));
+    animateTo(target);
+  };
+
   return (
     <div className="mt-8">
-      <div
-        ref={trackRef}
-        onScroll={syncIndex}
-        className="overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        <div className="flex gap-3 lg:gap-5">
-          {products.map((product, cardIndex) => (
-            <div
-              key={product._id}
-              data-product-card
-              className={`w-[calc(40%_-_0.45rem)] shrink-0 lg:w-[calc((100%_-_3.75rem)/4)] ${
-                cardIndex === products.length - 1 ? "snap-end" : "snap-start"
-              }`}
-            >
-              <ProductCard product={product} />
-            </div>
-          ))}
+      <div className="relative">
+        <button
+          type="button"
+          onClick={() => scrollByStep(-1)}
+          aria-label="Show previous products"
+          className={`left-0 ${arrowClass}`}
+        >
+          <Chevron direction="left" />
+        </button>
+
+        <div
+          ref={trackRef}
+          onScroll={syncIndex}
+          className="overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          <div className="flex gap-3 lg:gap-5">
+            {products.map((product, cardIndex) => (
+              <div
+                key={product._id}
+                data-product-card
+                className={`w-[calc(40%_-_0.45rem)] shrink-0 sm:w-[calc((100%_-_2.25rem)/3.5)] lg:w-[calc((100%_-_3.75rem)/4)] ${
+                  cardIndex === products.length - 1 ? "snap-end" : "snap-start"
+                }`}
+              >
+                <ProductCard product={product} />
+              </div>
+            ))}
+          </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => scrollByStep(1)}
+          aria-label="Show more products"
+          className={`right-0 ${arrowClass}`}
+        >
+          <Chevron direction="right" />
+        </button>
       </div>
 
       {totalDots > 1 && (

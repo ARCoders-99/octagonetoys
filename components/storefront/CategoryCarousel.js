@@ -200,7 +200,7 @@ export default function CategoryCarousel({ categories = [] }) {
   return (
     <section className="bg-white pb-4 pt-4 sm:pb-8 sm:pt-8 lg:pb-10 lg:pt-10">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-6 text-center sm:mb-14">
+        <div className="mb-6 text-center sm:mb-14 lg:mb-9">
           <div className="mb-[7px] sm:mb-0">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#ffd0e2] bg-[#ffe4ef] px-3 py-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-[#ff3f7f]">
               Shop by category

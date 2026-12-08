@@ -55,7 +55,7 @@ export default function WelcomeSection() {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="bg-white py-5 sm:py-20 lg:py-24">
+    <section className="bg-white pb-5 pt-3 sm:pb-10 sm:pt-6 lg:pb-24 lg:pt-8">
       <div className="mx-auto max-w-[1000px] px-5 text-center sm:px-6 lg:px-8">
         <Image
           src="/brand/logo.png"
@@ -66,7 +66,7 @@ export default function WelcomeSection() {
           className="mx-auto h-32 w-auto object-contain sm:h-40 lg:h-48"
         />
 
-        <h2 className="mt-9 text-[26px] font-black leading-[1.15] tracking-tight text-[#1b1b3a] sm:mt-10 sm:text-4xl lg:text-[42px]">
+        <h2 className="mt-4 text-[26px] font-black leading-[1.15] tracking-tight text-[#1b1b3a] sm:mt-6 sm:text-4xl lg:mt-6 lg:text-[42px]">
           Welcome to OctagoneToys –{" "}
           <span className="text-toy-purple">The Best Online Toy Store in Pakistan</span>
         </h2>
@@ -97,7 +97,7 @@ export default function WelcomeSection() {
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls="welcome-more"
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-toy-orange px-8 py-3.5 text-xs font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep"
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-toy-orange px-8 py-3.5 text-xs font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep lg:py-4"
         >
           {open ? "Read less" : "Read more"}
           <svg
