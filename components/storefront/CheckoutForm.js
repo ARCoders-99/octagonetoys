@@ -16,6 +16,15 @@ const PAYMENT_OPTIONS = [
   { value: "easypaisa", label: "Easypaisa", hint: "Pay in advance · free delivery" },
 ];
 
+function LockIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3 w-3 shrink-0" aria-hidden="true">
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.2" strokeLinejoin="round" />
+      <path d="M8 10.5V7.8a4 4 0 1 1 8 0v2.7" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 const EMPTY_ADDRESS = {
   fullName: "",
   email: "",
@@ -135,7 +144,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
 
   if (!ready) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-20 text-center text-sm text-slate-500">
+      <div className="checkout-page cart-font mx-auto max-w-4xl px-4 py-20 text-center text-sm text-slate-500">
         Preparing checkout…
       </div>
     );
@@ -143,7 +152,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
 
   if (!items.length) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+      <div className="checkout-page cart-font mx-auto max-w-2xl px-4 py-20 text-center">
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-amber-100 text-4xl">🛒</div>
         <h1 className="mt-5 text-3xl font-black text-slate-900">Your cart is empty</h1>
         <p className="mt-2 text-slate-500">Add a toy before heading to checkout.</p>
@@ -158,25 +167,28 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className="checkout-page cart-font mx-auto max-w-7xl px-4 py-10 max-sm:pb-[calc(88px_+_env(safe-area-inset-bottom))] max-sm:pt-4 sm:px-6 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-3 max-sm:gap-2">
         <div>
-          <p className="text-xs font-black uppercase tracking-[0.18em] text-amber-600">Secure checkout</p>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-amber-600 max-sm:inline-flex max-sm:items-center max-sm:gap-1.5 max-sm:rounded-full max-sm:border max-sm:border-[#e6d9fb] max-sm:bg-[#f4edff] max-sm:px-2.5 max-sm:py-1 max-sm:text-[10px] max-sm:leading-none max-sm:tracking-[0.14em] max-sm:text-toy-purple">
+            <span className="hidden max-sm:inline-flex"><LockIcon /></span>
+            Secure checkout
+          </p>
+          <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-900 max-sm:mt-2 max-sm:text-2xl sm:text-4xl">
             Complete your order
           </h1>
         </div>
-        <Link href="/cart" className="text-sm font-semibold text-slate-500 transition hover:text-slate-900">
+        <Link href="/cart" className="text-sm font-semibold text-slate-500 transition hover:text-slate-900 max-sm:inline-flex max-sm:items-center max-sm:gap-1 max-sm:rounded-full max-sm:border max-sm:border-slate-300 max-sm:bg-white max-sm:px-2.5 max-sm:py-1 max-sm:text-[11px] max-sm:leading-none max-sm:text-slate-700 max-sm:shadow-sm max-sm:hover:border-slate-400 max-sm:hover:text-slate-900">
           ← Back to cart
         </Link>
       </div>
 
-      <form onSubmit={submitOrder} className="mt-8 grid gap-8 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-6">
-          <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+      <form onSubmit={submitOrder} className="mt-8 grid gap-8 max-sm:mt-5 max-sm:grid-cols-1 max-sm:gap-5 lg:grid-cols-[1fr_380px]">
+        <div className="space-y-6 max-sm:min-w-0 max-sm:space-y-4">
+          <section className="rounded-3xl border border-slate-200 bg-white p-5 max-sm:rounded-2xl max-sm:p-4 sm:p-6">
             <div className="flex items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-toy-purple text-sm font-black text-white">1</span>
-              <h2 className="text-lg font-black text-slate-900">Contact details</h2>
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-toy-purple text-sm font-black text-white max-sm:h-7 max-sm:w-7 max-sm:text-xs">1</span>
+              <h2 className="text-lg font-black text-slate-900 max-sm:text-base">Contact details</h2>
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -188,7 +200,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   onChange={updateAddress}
                   required
                   autoComplete="name"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                   placeholder="Ayesha Khan"
                 />
               </label>
@@ -200,7 +212,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   onChange={updateAddress}
                   required
                   autoComplete="tel"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                   placeholder="03xx xxxxxxx"
                 />
               </label>
@@ -213,7 +225,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   onChange={updateAddress}
                   required
                   autoComplete="email"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                   placeholder="you@example.com"
                 />
                 <span className="mt-1 block text-xs text-slate-400">
@@ -223,10 +235,10 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
             </div>
           </section>
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+          <section className="rounded-3xl border border-slate-200 bg-white p-5 max-sm:rounded-2xl max-sm:p-4 sm:p-6">
             <div className="flex items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-toy-purple text-sm font-black text-white">2</span>
-              <h2 className="text-lg font-black text-slate-900">Shipping address</h2>
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-toy-purple text-sm font-black text-white max-sm:h-7 max-sm:w-7 max-sm:text-xs">2</span>
+              <h2 className="text-lg font-black text-slate-900 max-sm:text-base">Shipping address</h2>
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -238,7 +250,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   onChange={updateAddress}
                   required
                   autoComplete="address-line1"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                   placeholder="House / flat, street"
                 />
               </label>
@@ -249,7 +261,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   value={address.addressLine2}
                   onChange={updateAddress}
                   autoComplete="address-line2"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                   placeholder="Optional"
                 />
               </label>
@@ -261,7 +273,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   onChange={updateAddress}
                   required
                   autoComplete="address-level2"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                   placeholder="Lahore"
                 />
               </label>
@@ -272,7 +284,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   value={address.state}
                   onChange={updateAddress}
                   autoComplete="address-level1"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                   placeholder="Punjab"
                 />
               </label>
@@ -283,7 +295,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   value={address.postalCode}
                   onChange={updateAddress}
                   autoComplete="postal-code"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                   placeholder="54000"
                 />
               </label>
@@ -294,26 +306,26 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   value={address.country}
                   onChange={updateAddress}
                   autoComplete="country-name"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange"
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                 />
               </label>
             </div>
           </section>
 
-          <section className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+          <section className="rounded-3xl border border-slate-200 bg-white p-5 max-sm:rounded-2xl max-sm:p-4 sm:p-6">
             <div className="flex items-center gap-3">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-toy-purple text-sm font-black text-white">3</span>
-              <h2 className="text-lg font-black text-slate-900">Payment method</h2>
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-toy-purple text-sm font-black text-white max-sm:h-7 max-sm:w-7 max-sm:text-xs">3</span>
+              <h2 className="text-lg font-black text-slate-900 max-sm:text-base">Payment method</h2>
             </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {PAYMENT_OPTIONS.map((option) => (
                 <label
                   key={option.value}
-                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition ${
+                  className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition max-sm:p-3 ${
                     paymentMethod === option.value
-                      ? "border-toy-orange bg-amber-50"
-                      : "border-slate-200 hover:border-slate-300"
+                      ? "border-toy-orange bg-amber-50 max-sm:border-toy-purple max-sm:bg-[#f4edff]"
+                      : "border-slate-200 hover:border-slate-300 max-sm:hover:border-[#d8c6f5]"
                   }`}
                 >
                   <input
@@ -322,7 +334,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                     value={option.value}
                     checked={paymentMethod === option.value}
                     onChange={() => setPaymentMethod(option.value)}
-                    className="mt-0.5 h-4 w-4 text-toy-orange focus:ring-toy-orange"
+                    className="mt-0.5 h-4 w-4 text-toy-orange focus:ring-toy-orange max-sm:text-toy-purple max-sm:focus:ring-toy-purple"
                   />
                   <span>
                     <span className="block text-sm font-bold text-slate-900">{option.label}</span>
@@ -339,15 +351,15 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                 onChange={(event) => setCustomerNotes(event.target.value)}
                 rows={3}
                 maxLength={500}
-                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                 placeholder="Delivery instructions, gift note, preferred time…"
               />
             </label>
           </section>
         </div>
 
-        <aside className="h-fit rounded-3xl border border-amber-200 bg-amber-50/50 p-5 sm:p-6 lg:sticky lg:top-28">
-          <h2 className="text-lg font-black text-slate-900">Your order</h2>
+        <aside className="h-fit rounded-3xl border border-amber-200 bg-amber-50/50 p-5 max-sm:min-w-0 max-sm:rounded-2xl max-sm:border-[#e6d9fb] max-sm:bg-[#f4edff] max-sm:p-4 sm:p-6 lg:sticky lg:top-28">
+          <h2 className="text-lg font-black text-slate-900 max-sm:text-base max-sm:text-toy-purple">Your order</h2>
 
           <ul className="mt-4 max-h-72 space-y-3 overflow-auto pr-1">
             {items.map((item) => (
@@ -373,7 +385,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
             ))}
           </ul>
 
-          <div className="mt-4 border-t border-amber-200/70 pt-4">
+          <div className="mt-4 border-t border-amber-200/70 pt-4 max-sm:border-[#e6d9fb]">
             {discount ? (
               <div className="flex items-center justify-between gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-sm">
                 <span className="font-bold text-emerald-700">
@@ -393,13 +405,13 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                   value={discountCode}
                   onChange={(event) => setDiscountCode(event.target.value.toUpperCase())}
                   placeholder="Discount code"
-                  className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-toy-orange"
+                  className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-toy-orange max-sm:focus:border-toy-purple"
                 />
                 <button
                   type="button"
                   onClick={applyDiscount}
                   disabled={checkingDiscount}
-                  className="rounded-full bg-toy-orange px-4 py-2.5 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep disabled:opacity-60"
+                  className="rounded-full bg-toy-orange px-4 py-2.5 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep disabled:opacity-60 max-sm:bg-toy-purple max-sm:font-bold max-sm:hover:bg-toy-purple/90"
                 >
                   {checkingDiscount ? "…" : "Apply"}
                 </button>
@@ -417,7 +429,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
             )}
           </div>
 
-          <dl className="mt-4 space-y-2.5 border-t border-amber-200/70 pt-4 text-sm">
+          <dl className="mt-4 space-y-2.5 border-t border-amber-200/70 pt-4 text-sm max-sm:mt-3 max-sm:space-y-2 max-sm:border-[#e6d9fb] max-sm:pt-3 max-sm:text-[13px]">
             <div className="flex justify-between text-slate-600">
               <dt>Subtotal</dt>
               <dd className="font-semibold text-slate-900">{formatPrice(subtotal)}</dd>
@@ -434,12 +446,12 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
                 <dd className="font-semibold">−{formatPrice(discountAmount)}</dd>
               </div>
             )}
-            <p className="rounded-2xl bg-white px-3 py-2 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
+            <p className="rounded-2xl bg-white px-3 py-2 text-xs font-semibold text-amber-700 ring-1 ring-amber-200 max-sm:text-[11px] max-sm:text-toy-purple max-sm:ring-[#e6d9fb]">
               {shipping > 0
                 ? "Pay in advance with bank transfer, JazzCash or Easypaisa for free delivery."
                 : "Delivery is free because this is an advance payment."}
             </p>
-            <div className="flex justify-between border-t border-amber-200/70 pt-3 text-base font-black text-slate-900">
+            <div className="flex justify-between border-t border-amber-200/70 pt-3 text-base font-black text-slate-900 max-sm:border-[#e6d9fb] max-sm:pt-2 max-sm:text-sm">
               <dt>Total</dt>
               <dd>{formatPrice(total)}</dd>
             </div>
@@ -454,7 +466,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
           <button
             type="submit"
             disabled={submitting}
-            className="mt-4 w-full rounded-full bg-toy-orange px-5 py-3.5 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+            className="mt-4 w-full rounded-full bg-toy-orange px-5 py-3.5 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 max-sm:bg-toy-purple max-sm:font-bold max-sm:hover:bg-toy-purple/90"
           >
             {submitting ? "Placing order…" : `Place order · ${formatPrice(total)}`}
           </button>

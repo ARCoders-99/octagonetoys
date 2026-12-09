@@ -65,14 +65,14 @@ export default function ProductCard({ product, priority = false }) {
 
         {/* Discount badge */}
         {sale && percent > 0 && (
-          <span className="absolute right-2.5 top-2.5 rounded-full bg-toy-purple px-2.5 py-1 text-[11px] font-black leading-none text-white shadow-md">
+          <span className="absolute right-2.5 top-2.5 rounded-full bg-toy-purple px-2.5 py-1 text-[11px] font-black leading-none text-white shadow-md max-sm:right-0 max-sm:rounded-r-none max-sm:px-1.5 max-sm:text-[10px]">
             -{percent}%
           </span>
         )}
 
         {/* Featured badge */}
         {product.isFeatured && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-toy-yellow px-2.5 py-1 text-[10px] font-black uppercase tracking-wide leading-none text-slate-900 shadow-sm">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-toy-yellow px-2.5 py-1 text-[10px] font-black uppercase tracking-wide leading-none text-slate-900 shadow-sm max-sm:left-0 max-sm:rounded-l-none max-sm:px-1.5 max-sm:text-[8px] max-sm:tracking-normal">
             Featured
           </span>
         )}

@@ -110,6 +110,34 @@ h6.font-sans {
   font-family: Poppins, sans-serif, serif;
 }
 
+/*
+ * Cart + checkout pages only: Inter (with Manrope as the secondary face).
+ * Applied only to the cart drawer, cart page and checkout page roots so no
+ * other storefront surface (home, shop, product pages) is affected.
+ */
+.cart-font,
+.cart-font h1,
+.cart-font h2,
+.cart-font h3,
+.cart-font h4,
+.cart-font h5,
+.cart-font h6,
+.cart-font button,
+.cart-font input,
+.cart-font select,
+.cart-font textarea,
+.cart-font a {
+  font-family: var(--font-inter), var(--font-manrope), sans-serif;
+}
+
+/* Mobile cart + checkout pages: hide the global storefront footer so ordering stays in reach. */
+@media (max-width: 639px) {
+  main:has(.cart-page) + footer,
+  main:has(.checkout-page) + footer {
+    display: none;
+  }
+}
+
 /* Hide scrollbars on horizontal carousels while keeping them swipeable. */
 .no-scrollbar {
   -ms-overflow-style: none;

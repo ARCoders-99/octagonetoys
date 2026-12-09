@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -24,11 +24,58 @@ function TrashIcon() {
   );
 }
 
+function TruckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0" aria-hidden="true">
+      <path d="M3 7h11v8H3z" strokeLinejoin="round" />
+      <path d="M14 10h4l3 3v2h-7v-5Z" strokeLinejoin="round" />
+      <circle cx="7.5" cy="18" r="1.5" />
+      <circle cx="18" cy="18" r="1.5" />
+    </svg>
+  );
+}
+
+function EmptyBagIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className="h-8 w-8" aria-hidden="true">
+      <path d="M6 8V6a6 6 0 1 1 12 0v2" strokeLinecap="round" />
+      <path d="M3.5 8h17l-1 13H4.5l-1-13Z" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function TrustCheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+      <path
+        d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"
+        strokeLinejoin="round"
+      />
+      <path d="m9 12 2 2 4-4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export default function CartDrawer() {
-  const { items, ready, subtotal, drawerOpen, closeCart, updateQuantity, removeItem } = useCart();
+  const { items, ready, subtotal, drawerOpen, lastAddedAt, closeCart, updateQuantity, removeItem } = useCart();
   const settings = useSettings();
   const pathname = usePathname();
   const closeButtonRef = useRef(null);
+  const [justAdded, setJustAdded] = useState(false);
+
+  // Show a short "Added to Bag" confirmation in the header right after an add.
+  useEffect(() => {
+    if (!drawerOpen || !lastAddedAt) return undefined;
+    if (Date.now() - lastAddedAt > 4000) return undefined;
+
+    setJustAdded(true);
+    const timer = setTimeout(() => setJustAdded(false), 2500);
+    return () => clearTimeout(timer);
+  }, [drawerOpen, lastAddedAt]);
+
+  useEffect(() => {
+    if (!drawerOpen) setJustAdded(false);
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (drawerOpen) closeButtonRef.current?.focus();
@@ -78,13 +125,23 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
-        className={`font-cart absolute bottom-2 right-2 top-2 z-10 flex w-[86vw] max-w-[430px] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl transition-transform duration-300 ease-out sm:bottom-3 sm:right-3 sm:top-3 ${
+        className={`cart-font absolute bottom-2 right-2 top-2 z-10 flex w-[86vw] max-w-[430px] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl transition-transform duration-300 ease-out sm:bottom-3 sm:right-3 sm:top-3 ${
           drawerOpen ? "translate-x-0" : "translate-x-[110%]"
         }`}
       >
         <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-amber-600">Your bag</p>
+            <p className="text-[10px] font-black uppercase tracking-[0.18em]">
+              {justAdded && (
+                <span className="inline-flex items-center gap-1 text-emerald-600 sm:hidden">
+                  <TrustCheckIcon />
+                  Added to Bag
+                </span>
+              )}
+              <span className={justAdded ? "max-sm:hidden" : undefined}>
+                <span className="text-toy-purple">Your bag</span>
+              </span>
+            </p>
             <h2 id="cart-drawer-title" className="text-xl font-black text-slate-900">
               Shopping cart
             </h2>
@@ -100,17 +157,10 @@ export default function CartDrawer() {
           </button>
         </header>
 
-        <div className="border-b border-slate-100 bg-amber-50/60 px-5 py-3">
-          <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
-            <span aria-hidden="true">🚚</span>
-            <span>
-              Free delivery on advance payment.
-              {shippingFee > 0 && (
-                <span className="font-semibold text-emerald-800/80">
-                  {" "}Cash on delivery adds {formatPrice(shippingFee)}.
-                </span>
-              )}
-            </span>
+        <div className="border-b border-slate-100 bg-amber-50/60 px-5 py-3 max-sm:bg-white">
+          <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200 max-sm:justify-center max-sm:rounded-full max-sm:bg-[#f4edff] max-sm:px-4 max-sm:py-2 max-sm:text-toy-purple max-sm:ring-[#e6d9fb]">
+            <TruckIcon />
+            <span className="min-w-0 whitespace-nowrap">Free delivery on Advance Payment</span>
           </div>
         </div>
 
@@ -119,13 +169,15 @@ export default function CartDrawer() {
             <p className="py-16 text-center text-sm text-slate-500">Loading your cart…</p>
           ) : items.length === 0 ? (
             <div className="py-16 text-center">
-              <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-amber-100 text-3xl">🛒</div>
+              <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#f4edff] text-toy-purple">
+                <EmptyBagIcon />
+              </div>
               <h3 className="mt-4 text-lg font-black text-slate-900">Your cart is empty</h3>
               <p className="mt-1 text-sm text-slate-500">Find a toy your kid will love.</p>
               <Link
                 href="/shop"
                 onClick={closeCart}
-                className="mt-5 inline-flex rounded-full bg-toy-orange px-5 py-2.5 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep"
+                className="mt-5 inline-flex rounded-full bg-toy-purple px-5 py-2.5 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-toy-purple/90"
               >
                 Start shopping
               </Link>
@@ -168,7 +220,10 @@ export default function CartDrawer() {
                       </button>
                     </div>
 
-                    <p className="mt-0.5 text-xs font-bold text-red-600">{formatPrice(item.price)} each</p>
+                    <p className="mt-0.5 text-xs font-bold text-red-600 max-sm:text-slate-900">
+                      {formatPrice(item.price)}
+                      <span className="max-sm:hidden"> each</span>
+                    </p>
 
                     <div className="mt-auto flex items-center justify-between gap-2 pt-2">
                       <div className="flex items-center rounded-full border border-slate-200">
@@ -190,7 +245,7 @@ export default function CartDrawer() {
                           +
                         </button>
                       </div>
-                      <p className="text-sm font-black text-slate-900">{formatPrice(item.price * item.quantity)}</p>
+                      <p className="text-sm font-black text-slate-900 max-sm:hidden">{formatPrice(item.price * item.quantity)}</p>
                     </div>
                   </div>
                 </li>
@@ -222,21 +277,21 @@ export default function CartDrawer() {
               <Link
                 href="/checkout"
                 onClick={closeCart}
-                className="flex w-full items-center justify-center rounded-full bg-toy-orange px-5 py-3 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep active:scale-[0.99]"
+                className="flex w-full items-center justify-center rounded-full bg-toy-orange px-5 py-3 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep active:scale-[0.99] max-sm:bg-toy-purple max-sm:font-bold max-sm:hover:bg-toy-purple/90"
               >
                 Checkout
               </Link>
               <Link
                 href="/cart"
                 onClick={closeCart}
-                className="flex w-full items-center justify-center rounded-full border-2 border-slate-200 px-5 py-2.5 text-xs font-black uppercase tracking-wide text-slate-700 transition hover:border-toy-purple hover:text-toy-purple"
+                className="flex w-full items-center justify-center rounded-full border-2 border-slate-200 px-5 py-2.5 text-xs font-black uppercase tracking-wide text-slate-700 transition hover:border-toy-purple hover:text-toy-purple max-sm:border max-sm:border-slate-900 max-sm:text-slate-900 max-sm:hover:border-slate-900 max-sm:hover:text-slate-900"
               >
                 View cart
               </Link>
               <button
                 type="button"
                 onClick={closeCart}
-                className="py-1.5 text-xs font-bold text-slate-500 transition hover:text-toy-purple"
+                className="py-1.5 text-xs font-bold text-slate-500 transition hover:text-toy-purple max-sm:underline max-sm:underline-offset-4"
               >
                 Continue shopping
               </button>

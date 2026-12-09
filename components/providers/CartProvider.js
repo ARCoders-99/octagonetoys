@@ -22,6 +22,7 @@ export default function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   const [ready, setReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [lastAddedAt, setLastAddedAt] = useState(0);
 
   useEffect(() => {
     try {
@@ -56,6 +57,8 @@ export default function CartProvider({ children }) {
       quantity,
     });
     if (!incoming) return;
+
+    setLastAddedAt(Date.now());
 
     setItems((current) => {
       const existing = current.find((item) => item.productId === incoming.productId);
@@ -116,11 +119,12 @@ export default function CartProvider({ children }) {
       updateQuantity,
       clearCart,
       drawerOpen,
+      lastAddedAt,
       openCart,
       closeCart,
       isInCart: (productId) => items.some((item) => item.productId === String(productId)),
     }),
-    [items, ready, count, subtotal, drawerOpen, openCart, closeCart]
+    [items, ready, count, subtotal, drawerOpen, lastAddedAt, openCart, closeCart]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
