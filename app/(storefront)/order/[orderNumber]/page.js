@@ -26,7 +26,7 @@ export default async function OrderConfirmationPage({ params, searchParams }) {
 
   if (!order) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center">
+      <div className="order-page mx-auto max-w-xl px-4 py-20 text-center">
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-amber-100 text-4xl">
           🔒
         </div>
@@ -49,7 +49,7 @@ export default async function OrderConfirmationPage({ params, searchParams }) {
   const isCancelled = order.status === "cancelled";
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="order-page mx-auto max-w-4xl px-4 py-10 max-sm:pb-[calc(88px_+_env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
       <div className="overflow-hidden rounded-[2rem] border border-emerald-200 bg-emerald-50/50 p-6 text-center shadow-sm sm:p-8">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-toy-green text-3xl text-white shadow-lg shadow-emerald-200">
           ✓
@@ -210,7 +210,7 @@ export default async function OrderConfirmationPage({ params, searchParams }) {
 
           <Link
             href="/shop"
-            className="block rounded-full bg-toy-orange px-4 py-3 text-center text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep"
+            className="block rounded-full bg-toy-orange px-4 py-3 text-center text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-toy-orange-deep max-sm:bg-toy-purple max-sm:font-bold max-sm:hover:bg-toy-purple/90"
           >
             Continue shopping
           </Link>

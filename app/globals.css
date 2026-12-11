@@ -52,6 +52,12 @@ html {
   scroll-behavior: smooth;
 }
 
+@media (max-width: 639px) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   background: var(--color-background);
   color: var(--color-foreground);
@@ -130,10 +136,16 @@ h6.font-sans {
   font-family: var(--font-inter), var(--font-manrope), sans-serif;
 }
 
-/* Mobile cart + checkout pages: hide the global storefront footer so ordering stays in reach. */
+/* Cart + checkout pages: hide the global storefront footer (policy cards
+   included) at every breakpoint so the order flow ends on the summary. */
+main:has(.cart-page) + footer,
+main:has(.checkout-page) + footer {
+  display: none;
+}
+
+/* Mobile order confirmation: keep the same focus-first layout as mobile checkout. */
 @media (max-width: 639px) {
-  main:has(.cart-page) + footer,
-  main:has(.checkout-page) + footer {
+  main:has(.order-page) + footer {
     display: none;
   }
 }
