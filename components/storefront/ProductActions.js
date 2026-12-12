@@ -92,7 +92,7 @@ export default function ProductActions({ product }) {
           onClick={() => add(false)}
           disabled={outOfStock || loading}
           aria-busy={loading}
-          className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-xs font-black uppercase tracking-wide transition ${
+          className={`inline-flex items-center justify-center gap-2 rounded-full px-5 py-4 text-xs font-black uppercase tracking-wide transition sm:py-5 sm:text-[15px] ${
             outOfStock
               ? "cursor-not-allowed bg-slate-100 text-slate-400"
               : added
@@ -116,7 +116,7 @@ export default function ProductActions({ product }) {
           type="button"
           onClick={() => add(true)}
           disabled={outOfStock || loading}
-          className="rounded-full bg-toy-orange px-5 py-3.5 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 disabled:active:scale-100"
+          className="rounded-full bg-toy-orange px-5 py-4 text-xs font-black uppercase tracking-wide text-white transition hover:bg-toy-orange-deep active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 disabled:active:scale-100 sm:py-5 sm:text-[15px]"
         >
           Buy it now
         </button>

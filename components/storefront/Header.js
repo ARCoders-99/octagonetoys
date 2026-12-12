@@ -70,7 +70,7 @@ function CapsuleAnnouncement() {
           <span aria-hidden="true" className="text-[15px] font-black leading-none text-[#fbd04e]">
             +
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fbd04e] px-3 py-1.5 text-[10px] font-black uppercase leading-none tracking-[0.06em] text-[#1b1b3a]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#ffe14d] px-3 py-1.5 text-[10px] font-black uppercase leading-none tracking-[0.06em] text-[#1b1b3a] shadow-[0_3px_0_#c9a200,0_5px_10px_rgba(15,23,42,0.3),inset_0_1px_0_rgba(255,255,255,0.75)] transition active:translate-y-[2px] active:shadow-[0_1px_0_#c9a200,0_2px_6px_rgba(15,23,42,0.25),inset_0_1px_0_rgba(255,255,255,0.75)]">
             <IconTruck />
             Free Delivery
           </span>
@@ -87,7 +87,7 @@ function CapsuleAnnouncement() {
         <span aria-hidden="true" className="text-[16px] font-black leading-none text-[#fbd04e]">
           +
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#fbd04e] px-4 py-1.5 text-[11px] font-black uppercase leading-none tracking-[0.08em] text-[#1b1b3a]">
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#ffe14d] px-4 py-1.5 text-[11px] font-black uppercase leading-none tracking-[0.08em] text-[#1b1b3a] shadow-[0_3px_0_#c9a200,0_5px_10px_rgba(15,23,42,0.3),inset_0_1px_0_rgba(255,255,255,0.75)] transition active:translate-y-[2px] active:shadow-[0_1px_0_#c9a200,0_2px_6px_rgba(15,23,42,0.25),inset_0_1px_0_rgba(255,255,255,0.75)]">
           <IconTruck />
           Free Delivery
         </span>
@@ -659,7 +659,9 @@ export default function Header({ collections = [] }) {
       {/* Sticky bottom navigation — phones and tablets only */}
       <nav
         aria-label="Quick navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden"
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden ${
+          pathname?.startsWith("/product/") ? "max-sm:hidden" : ""
+        }`}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="mx-auto grid max-w-md grid-cols-4 items-end gap-1 px-2 pb-1.5 pt-2 sm:max-w-xl">

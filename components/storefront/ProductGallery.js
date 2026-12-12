@@ -1,29 +1,67 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+const ZOOM_SCALE = 2.2;
+
+function ExpandIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
+      <path d="M9 3H4.5A1.5 1.5 0 0 0 3 4.5V9M15 3h4.5A1.5 1.5 0 0 1 21 4.5V9M9 21H4.5A1.5 1.5 0 0 1 3 19.5V15M15 21h4.5a1.5 1.5 0 0 0 1.5-1.5V15" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Chevron({ direction = "left" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
+      <path d={direction === "left" ? "m15 18-6-6 6-6" : "m9 6 6 6-6 6"} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function ProductGallery({ images = [], name = "Product", salePercent = 0 }) {
   const [selected, setSelected] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [zoomed, setZoomed] = useState(false);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+
+  const dragState = useRef(null);
+  const movedRef = useRef(false);
+  const frameRef = useRef(null);
 
   const hasMultiple = images.length > 1;
 
+  const resetZoom = useCallback(() => {
+    setZoomed(false);
+    setPan({ x: 0, y: 0 });
+    setDragging(false);
+    dragState.current = null;
+    movedRef.current = false;
+  }, []);
+
   const goPrev = useCallback(() => {
     setSelected((index) => (index - 1 + images.length) % images.length);
-    setZoomed(false);
-  }, [images.length]);
+    resetZoom();
+  }, [images.length, resetZoom]);
 
   const goNext = useCallback(() => {
     setSelected((index) => (index + 1) % images.length);
-    setZoomed(false);
-  }, [images.length]);
+    resetZoom();
+  }, [images.length, resetZoom]);
+
+  const openZoomed = useCallback(() => {
+    resetZoom();
+    setZoomed(true);
+    setLightboxOpen(true);
+  }, [resetZoom]);
 
   const closeLightbox = useCallback(() => {
     setLightboxOpen(false);
-    setZoomed(false);
-  }, []);
+    resetZoom();
+  }, [resetZoom]);
 
   useEffect(() => {
     if (!lightboxOpen) return undefined;
@@ -43,7 +81,7 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
 
   if (!images.length) {
     return (
-      <div className="relative mx-auto flex aspect-square w-full max-w-[420px] items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 text-7xl">
+      <div className="relative mx-auto flex aspect-square w-full max-w-[520px] items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 text-7xl">
         🧸
       </div>
     );
@@ -51,120 +89,217 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
 
   const active = images[selected] || images[0];
 
+  const toggleZoom = () => {
+    if (zoomed) {
+      resetZoom();
+    } else {
+      setPan({ x: 0, y: 0 });
+      setZoomed(true);
+    }
+  };
+
+  const handleImageClick = () => {
+    if (movedRef.current) {
+      movedRef.current = false;
+      return;
+    }
+    toggleZoom();
+  };
+
+  const onPointerDown = (event) => {
+    if (!zoomed) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    dragState.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: pan.x,
+      originY: pan.y,
+    };
+    movedRef.current = false;
+    setDragging(true);
+  };
+
+  const onPointerMove = (event) => {
+    const drag = dragState.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) movedRef.current = true;
+
+    const frame = frameRef.current;
+    const maxX = frame ? (frame.clientWidth * (ZOOM_SCALE - 1)) / 2 : 0;
+    const maxY = frame ? (frame.clientHeight * (ZOOM_SCALE - 1)) / 2 : 0;
+    setPan({
+      x: Math.max(-maxX, Math.min(maxX, drag.originX + dx)),
+      y: Math.max(-maxY, Math.min(maxY, drag.originY + dy)),
+    });
+  };
+
+  const endDrag = (event) => {
+    const drag = dragState.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dragState.current = null;
+    setDragging(false);
+  };
+
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
-      {hasMultiple && (
-        <div className="order-2 flex gap-2 overflow-x-auto pb-1 sm:order-1 sm:max-h-[460px] sm:w-[84px] sm:shrink-0 sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {images.map((image, index) => (
-            <button
-              key={`${image.url}-${index}`}
-              type="button"
-              onClick={() => setSelected(index)}
-              aria-label={`View image ${index + 1}`}
-              aria-pressed={index === selected}
-              className={`relative aspect-square w-16 shrink-0 overflow-hidden rounded-xl border-2 bg-white transition sm:w-full ${
-                index === selected
-                  ? "border-toy-purple shadow-sm"
-                  : "border-slate-200 hover:border-slate-400"
-              }`}
-            >
-              <Image
-                src={image.url}
-                alt={image.alt || `${name} image ${index + 1}`}
-                fill
-                sizes="84px"
-                className="object-cover"
-              />
-            </button>
-          ))}
-        </div>
-      )}
-
-      <div className="order-1 w-full max-w-[420px] sm:order-2 sm:max-w-[460px]">
-        <div className="relative aspect-square w-full overflow-hidden rounded-3xl border border-slate-200 bg-white">
-          <Image
-            src={active.url}
-            alt={active.alt || name}
-            fill
-            priority
-            sizes="(max-width: 640px) 100vw, 460px"
-            className="object-contain p-3 sm:p-4"
-          />
-          <button
-            type="button"
-            onClick={() => {
-              setZoomed(false);
-              setLightboxOpen(true);
+    <div className="flex flex-col gap-3">
+      <div className="flex gap-2 sm:gap-3">
+        {/* Main image — fills the frame edge to edge */}
+        <div className="relative min-w-0 flex-1">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={openZoomed}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                openZoomed();
+              }
             }}
-            aria-label="Open image full screen"
-            className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple"
+            aria-label="Zoom image"
+            className="group relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl border border-slate-200 bg-white"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </button>
-          {salePercent > 0 && (
-            <span className="absolute left-4 top-4 rounded-full bg-toy-purple px-3 py-1.5 text-[11px] font-black leading-none text-white shadow-md">
-              -{salePercent}%
-            </span>
-          )}
+            <Image
+              src={active.url}
+              alt={active.alt || name}
+              fill
+              priority
+              sizes="(max-width: 639px) 100vw, (max-width: 1023px) 46vw, 560px"
+              className="object-cover transition duration-500 group-hover:scale-[1.02]"
+            />
+
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                openZoomed();
+              }}
+              aria-label="Zoom image"
+              className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/95 text-slate-700 shadow-md ring-1 ring-slate-200 transition hover:bg-toy-purple hover:text-white"
+            >
+              <ExpandIcon />
+            </button>
+
+            {salePercent > 0 && (
+              <span className="absolute left-3 top-3 z-10 rounded-full bg-toy-purple px-3 py-1.5 text-[11px] font-black leading-none text-white shadow-md">
+                -{salePercent}%
+              </span>
+            )}
+          </div>
         </div>
 
+        {/* Desktop/tablet previews — vertical strip on the right of the image */}
         {hasMultiple && (
-          <div className="mt-3 flex items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Previous image"
-              className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple active:scale-95"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-                <path d="m15 18-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-            <span className="min-w-[52px] text-center text-xs font-bold text-slate-500">
-              {selected + 1} / {images.length}
-            </span>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next image"
-              className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple active:scale-95"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-                <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
+          <div className="hidden w-16 shrink-0 flex-col gap-2 sm:flex md:w-20">
+            {images.map((image, index) => (
+              <button
+                key={`thumb-${image.url}-${index}`}
+                type="button"
+                onClick={() => {
+                  setSelected(index);
+                  resetZoom();
+                }}
+                aria-label={`View image ${index + 1}`}
+                aria-pressed={index === selected}
+                className={`relative aspect-square w-full overflow-hidden rounded-xl border-2 bg-white transition ${
+                  index === selected ? "border-toy-purple shadow-sm" : "border-slate-200 hover:border-slate-400"
+                }`}
+              >
+                <Image src={image.url} alt={image.alt || `${name} image ${index + 1}`} fill sizes="80px" className="object-cover" />
+              </button>
+            ))}
           </div>
         )}
       </div>
 
+      {/* Mobile: previews below the big image with the arrows on their right */}
+      {hasMultiple && (
+        <div className="flex items-center gap-2 sm:hidden">
+          <div className="flex flex-1 gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {images.map((image, index) => (
+              <button
+                key={`mthumb-${image.url}-${index}`}
+                type="button"
+                onClick={() => {
+                  setSelected(index);
+                  resetZoom();
+                }}
+                aria-label={`View image ${index + 1}`}
+                aria-pressed={index === selected}
+                className={`relative aspect-square w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition ${
+                  index === selected ? "border-toy-purple" : "border-slate-200"
+                }`}
+              >
+                <Image src={image.url} alt={image.alt || `${name} image ${index + 1}`} fill sizes="56px" className="object-cover" />
+              </button>
+            ))}
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous image"
+              className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple active:scale-95"
+            >
+              <Chevron direction="left" />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next image"
+              className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple active:scale-95"
+            >
+              <Chevron direction="right" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Desktop/tablet: simple arrows at the bottom beside the image */}
+      {hasMultiple && (
+        <div className="hidden items-center justify-end gap-2 sm:flex">
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Previous image"
+            className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple active:scale-95"
+          >
+            <Chevron direction="left" />
+          </button>
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Next image"
+            className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple active:scale-95"
+          >
+            <Chevron direction="right" />
+          </button>
+        </div>
+      )}
+
       {lightboxOpen && (
-        <div
-          className="fixed inset-0 z-[100] bg-black/90"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Product image viewer"
-        >
+        <div className="fixed inset-0 z-[100] bg-black/90" role="dialog" aria-modal="true" aria-label="Product image viewer">
           <div className="flex h-full flex-col">
             <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
               <p className="truncate text-sm font-semibold text-white/85">
                 {name}
-                {hasMultiple ? <span className="ml-2 text-white/60">{selected + 1} / {images.length}</span> : null}
+                {hasMultiple ? (
+                  <span className="ml-2 text-white/60">
+                    {selected + 1} / {images.length}
+                  </span>
+                ) : null}
               </p>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setZoomed((value) => !value)}
+                  onClick={toggleZoom}
                   aria-label={zoomed ? "Zoom out" : "Zoom in"}
                   className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
-                    {zoomed ? (
-                      <path d="M5 12h14" strokeLinecap="round" />
-                    ) : (
-                      <path d="M12 5v14M5 12h14" strokeLinecap="round" />
-                    )}
+                    {zoomed ? <path d="M5 12h14" strokeLinecap="round" /> : <path d="M12 5v14M5 12h14" strokeLinecap="round" />}
                   </svg>
                 </button>
                 <button
@@ -188,33 +323,46 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
                   aria-label="Previous image"
                   className="absolute left-2 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:left-4 sm:h-12 sm:w-12"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <Chevron direction="left" />
                 </button>
               )}
 
               <div
-                className={`relative flex h-full w-full max-w-5xl items-center justify-center ${zoomed ? "overflow-auto cursor-zoom-out" : "overflow-hidden cursor-zoom-in"}`}
-                onClick={() => setZoomed((value) => !value)}
+                ref={frameRef}
+                className={`relative flex h-full w-full max-w-5xl touch-none items-center justify-center overflow-hidden ${
+                  zoomed ? (dragging ? "cursor-grabbing" : "cursor-grab") : "cursor-zoom-in"
+                }`}
+                onClick={handleImageClick}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
                 role="button"
                 tabIndex={0}
-                aria-label={zoomed ? "Zoom out image" : "Zoom in image"}
+                aria-label={zoomed ? "Zoomed image, drag to pan" : "Zoom in image"}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" || event.key === " ") {
                     event.preventDefault();
-                    setZoomed((value) => !value);
+                    toggleZoom();
                   }
                 }}
               >
-                <div className={`relative transition-all duration-200 ${zoomed ? "h-[140%] w-[140%] min-h-[500px] min-w-[300px] sm:min-h-[700px] sm:min-w-[700px]" : "h-full w-full"}`}>
+                <div
+                  className="relative h-full w-full"
+                  style={
+                    zoomed
+                      ? { transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${ZOOM_SCALE})`, transition: dragging ? "none" : "transform 180ms ease-out" }
+                      : { transform: "translate3d(0, 0, 0) scale(1)", transition: "transform 180ms ease-out" }
+                  }
+                >
                   <Image
                     src={active.url}
                     alt={active.alt || name}
                     fill
                     sizes="100vw"
-                    className="object-contain"
+                    className="pointer-events-none select-none object-contain"
                     priority
+                    draggable={false}
                   />
                 </div>
               </div>
@@ -226,9 +374,7 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
                   aria-label="Next image"
                   className="absolute right-2 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-4 sm:h-12 sm:w-12"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true">
-                    <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <Chevron direction="right" />
                 </button>
               )}
             </div>
@@ -242,20 +388,14 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
                       type="button"
                       onClick={() => {
                         setSelected(index);
-                        setZoomed(false);
+                        resetZoom();
                       }}
                       aria-label={`View image ${index + 1}`}
                       className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-white/5 sm:h-16 sm:w-16 ${
                         index === selected ? "border-white" : "border-transparent opacity-70 hover:opacity-100"
                       }`}
                     >
-                      <Image
-                        src={image.url}
-                        alt={image.alt || `${name} image ${index + 1}`}
-                        fill
-                        sizes="64px"
-                        className="object-cover"
-                      />
+                      <Image src={image.url} alt={image.alt || `${name} image ${index + 1}`} fill sizes="64px" className="object-cover" />
                     </button>
                   ))}
                 </div>

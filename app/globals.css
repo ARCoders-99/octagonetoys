@@ -48,16 +48,6 @@
   color-scheme: light;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
-@media (max-width: 639px) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
 body {
   background: var(--color-background);
   color: var(--color-foreground);
@@ -67,6 +57,18 @@ body {
 ::selection {
   background: #fde68a;
   color: #78350f;
+}
+
+@layer base {
+  /* Tailwind v4's preflight leaves buttons with the browser's default arrow
+     cursor. On mouse devices show the pointer for every enabled control.
+     Disabled buttons keep their own cursor (e.g. not-allowed / wait), and
+     utilities can still override this because it lives in the base layer. */
+  @media (hover: hover) and (pointer: fine) {
+    button:not(:disabled) {
+      cursor: pointer;
+    }
+  }
 }
 
 /*
@@ -88,6 +90,23 @@ h6 {
 
 button {
   font-family: var(--font-button);
+}
+
+/*
+ * iOS Safari (iPhone/iPad) zooms the whole page whenever a text control whose
+ * font-size is below 16px gets focus — e.g. tapping the search (magnifier) icon
+ * auto-focuses the search field and the entire site appears zoomed in. Keep the
+ * controls at 16px on Apple touch devices only; Android and desktop are
+ * untouched because Blink/mouse environments never match this block.
+ */
+@supports (-webkit-touch-callout: none) {
+  @media (hover: none) and (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
 }
 
 /* Card titles that are headings should use the body font (Poppins). */
@@ -140,6 +159,13 @@ h6.font-sans {
    included) at every breakpoint so the order flow ends on the summary. */
 main:has(.cart-page) + footer,
 main:has(.checkout-page) + footer {
+  display: none;
+}
+
+/* Product pages: the Description / Shipping & Returns accordions replace the
+   three policy cards that normally sit above the main footer. The footer
+   itself stays. */
+main:has(.product-page) + footer > section:first-child {
   display: none;
 }
 

@@ -85,7 +85,7 @@ export default function AddToCartButton({ product, compact = false, className = 
   };
 
   const base = compact
-    ? "inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[10px] font-bold uppercase leading-none tracking-tight sm:h-10 sm:px-2.5 sm:py-0 sm:leading-normal"
+    ? "inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[10px] font-bold uppercase leading-none tracking-tight sm:h-10 sm:px-2.5 sm:py-0 sm:text-[12px] sm:leading-normal"
     : "inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-black uppercase tracking-wide";
 
   if (outOfStock) {
