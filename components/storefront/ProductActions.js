@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCart } from "@/components/providers/CartProvider";
 import { effectivePrice } from "@/lib/format";
 import { CartIcon } from "./AddToCartButton";
+import ProductViewers from "./ProductViewers";
 
 function Spinner() {
   return (
@@ -15,10 +16,23 @@ function Spinner() {
   );
 }
 
-export default function ProductActions({ product }) {
+// Deterministic urgency count per product (12–19) so it differs between
+// products but never jumps around between renders or reloads.
+function lowStockCount(seed) {
+  const text = String(seed || "octagonetoys");
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    hash = (hash * 31 + text.charCodeAt(i)) % 8;
+  }
+  return 12 + hash;
+}
+
+export default function ProductActions({ product, quantity: controlledQuantity, onQuantityChange, unitPrice }) {
   const { addItem, openCart } = useCart();
   const router = useRouter();
-  const [quantity, setQuantity] = useState(1);
+  const [internalQuantity, setInternalQuantity] = useState(1);
+  const quantity = controlledQuantity ?? internalQuantity;
+  const setQuantity = onQuantityChange ?? setInternalQuantity;
   const [added, setAdded] = useState(false);
   const [loading, setLoading] = useState(false);
   const timers = useRef([]);
@@ -28,11 +42,12 @@ export default function ProductActions({ product }) {
   const stock = Number(product?.stock) || 0;
   const outOfStock = stock <= 0;
   const max = Math.max(1, Math.min(stock || 1, 99));
+  const lowStock = lowStockCount(product?.slug || product?._id);
 
   const add = (thenCheckout = false) => {
     if (outOfStock || loading) return;
 
-    const cartProduct = { ...product, price: effectivePrice(product) };
+    const cartProduct = { ...product, price: unitPrice ?? effectivePrice(product) };
 
     if (thenCheckout) {
       addItem(cartProduct, quantity);
@@ -59,7 +74,13 @@ export default function ProductActions({ product }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-4">
+      {!outOfStock && (
+        <p className="text-[12px] font-bold leading-snug text-amber-600 sm:hidden">
+          <span aria-hidden="true">⚠️</span> Only <span className="text-red-600">{lowStock}</span> left in stock – order soon!
+        </p>
+      )}
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex items-center rounded-full border border-slate-200 bg-white">
           <button
             type="button"
@@ -81,9 +102,17 @@ export default function ProductActions({ product }) {
             +
           </button>
         </div>
-        <span className="text-xs font-medium text-slate-500">
-          {outOfStock ? "Currently unavailable" : `${stock} available`}
-        </span>
+        {outOfStock ? (
+          <span className="text-xs font-medium text-slate-500">Currently unavailable</span>
+        ) : (
+          <span className="hidden min-w-0 flex-1 text-[12px] font-bold leading-snug text-amber-600 sm:block sm:text-[13px]">
+            <span aria-hidden="true">⚠️</span> Only <span className="text-red-600">{lowStock}</span> left in stock – order soon!
+          </span>
+        )}
+      </div>
+
+      <div className="hidden sm:block">
+        <ProductViewers seed={product?.slug} />
       </div>
 
       <div className="grid gap-3">

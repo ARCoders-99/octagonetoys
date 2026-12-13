@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/storefront/ProductCard";
 import ProductGallery from "@/components/storefront/ProductGallery";
-import ProductActions from "@/components/storefront/ProductActions";
+import ProductBuyBox from "@/components/storefront/ProductBuyBox";
 import RecentlyViewed from "@/components/storefront/RecentlyViewed";
 import ReviewForm from "@/components/storefront/ReviewForm";
 import StickyAddToCart from "@/components/storefront/StickyAddToCart";
@@ -174,8 +174,8 @@ export default async function ProductDetailPage({ params }) {
   const sale = isSaleActive(product);
   const percent = salePercent(product);
   const price = effectivePrice(product);
+  const savedAmount = Math.max(0, (Number(product.price) || 0) - price);
   const stock = stockLabel(product.stock, product.lowStockThreshold);
-  const inStock = Number(product.stock) > 0;
 
   const ratingCount = product.ratingCount || 0;
   const ratingAverage = product.ratingAverage || 0;
@@ -186,24 +186,25 @@ export default async function ProductDetailPage({ params }) {
 
   return (
     <div className="product-page mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <nav className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
-        <Link href="/" className="hover:text-amber-600">Home</Link>
-        <span>/</span>
-        <Link href="/shop" className="hover:text-amber-600">Shop</Link>
-        {collections[0] && (
-          <>
-            <span>/</span>
-            <Link href={`/collections/${collections[0].slug}`} className="hover:text-amber-600">
-              {collections[0].name}
-            </Link>
-          </>
-        )}
-        <span>/</span>
-        <span className="truncate text-ink-800">{product.name}</span>
-      </nav>
+      <div className="grid gap-6 sm:grid-cols-2 lg:gap-12">
+        <div className="flex min-w-0 flex-col">
+          <ProductGallery images={product.images || []} name={product.name} salePercent={percent} />
 
-      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:gap-12">
-        <ProductGallery images={product.images || []} name={product.name} salePercent={percent} />
+          {/* Tablet + desktop: trust badges stacked one per row, directly under the image */}
+          <div className="mt-6 hidden flex-1 flex-col gap-3 sm:flex lg:gap-2">
+            {TRUST_ITEMS.map((item) => (
+              <div key={item.title} className="flex flex-1 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 lg:p-2">
+                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl lg:h-9 lg:w-9 lg:text-lg ${item.bg}`} aria-hidden="true">
+                  {item.emoji}
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-[13px] font-bold leading-tight text-slate-900 sm:text-sm">{item.title}</span>
+                  <span className="mt-0.5 block text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">{item.text}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
 
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -223,9 +224,23 @@ export default async function ProductDetailPage({ params }) {
             )}
           </div>
 
-          <h1 className="mt-3 text-[28px] font-semibold leading-tight tracking-tight text-ink-900 sm:text-[26px] sm:font-bold lg:text-4xl">
+          <h1 className="mt-3 text-[22px] font-semibold leading-tight tracking-tight text-ink-900 sm:text-[26px] sm:font-bold lg:text-4xl lg:font-semibold">
             {product.name}
           </h1>
+
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 sm:hidden">
+            <p className="text-[18px] font-medium text-ink-900">{formatPrice(price)}</p>
+            {sale && (
+              <>
+                <p className="text-[16px] font-normal text-slate-400 line-through">
+                  {formatPrice(product.price)}
+                </p>
+                <span className="self-center rounded-full bg-toy-purple px-2.5 py-1 text-xs font-bold text-white">
+                  Save {formatPrice(savedAmount)}
+                </span>
+              </>
+            )}
+          </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Stars rating={ratingAverage} size="text-[18px] font-medium sm:text-base sm:font-normal" />
@@ -235,7 +250,7 @@ export default async function ProductDetailPage({ params }) {
                 : "No reviews yet"}
             </span>
             {product.sku && (
-              <span className="text-xs font-semibold text-slate-400">SKU: {product.sku}</span>
+              <span className="text-xs font-semibold text-slate-400 max-sm:hidden">SKU: {product.sku}</span>
             )}
           </div>
 
@@ -243,74 +258,44 @@ export default async function ProductDetailPage({ params }) {
             <p className="mt-4 text-base leading-7 text-slate-600">{product.shortDescription}</p>
           )}
 
-          <div className="mt-6 rounded-3xl border border-slate-200 bg-amber-50/50 p-5">
-            <div className="flex flex-wrap items-end gap-3">
-              <p className="text-[28px] font-extrabold text-ink-900 sm:text-3xl sm:font-black">{formatPrice(price)}</p>
-              {sale && (
-                <>
-                  <p className="text-base font-semibold text-slate-400 line-through">
-                    {formatPrice(product.price)}
-                  </p>
-                  <span className="rounded-full bg-toy-purple px-2.5 py-1 text-xs font-bold text-white sm:font-black">
-                    Save {percent}%
-                  </span>
-                </>
-              )}
-            </div>
-
-            <div className="mt-4 flex items-center gap-2 text-sm">
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  inStock ? (stock.tone === "warning" ? "bg-amber-500" : "bg-emerald-500") : "bg-rose-500"
-                }`}
-              />
-              <span
-                className={`font-bold ${
-                  inStock ? (stock.tone === "warning" ? "text-amber-700" : "text-emerald-700") : "text-rose-600"
-                }`}
-              >
-                {stock.label}
-              </span>
-              {product.soldCount > 0 && (
-                <span className="text-slate-400">· {product.soldCount} sold</span>
-              )}
-            </div>
-
-            <div className="mt-5">
-              <ProductActions
-                product={{
-                  productId: product._id,
-                  _id: product._id,
-                  slug: product.slug,
-                  name: product.name,
-                  price,
-                  image: product.images?.[0]?.url || "",
-                  stock: product.stock,
-                }}
-              />
-            </div>
-
+          <div className="mt-6">
+            <ProductBuyBox
+              product={{
+                productId: product._id,
+                _id: product._id,
+                slug: product.slug,
+                name: product.name,
+                price,
+                image: product.images?.[0]?.url || "",
+                stock: product.stock,
+              }}
+              basePrice={price}
+              stockStatus={stock}
+              soldCount={product.soldCount}
+              priceSlot={
+                <div className="hidden flex-wrap items-end gap-3 sm:flex">
+                  <p className="text-[28px] font-extrabold text-ink-900 sm:text-2xl sm:font-semibold lg:text-3xl lg:font-bold">{formatPrice(price)}</p>
+                  {sale && (
+                    <>
+                      <p className="text-base font-semibold text-slate-400 line-through sm:text-sm lg:text-base">
+                        {formatPrice(product.price)}
+                      </p>
+                      <span className="rounded-full bg-toy-purple px-2.5 py-1 text-xs font-bold text-white sm:font-medium lg:font-bold">
+                        Save {percent}%
+                      </span>
+                    </>
+                  )}
+                </div>
+              }
+            />
           </div>
 
-          {product.tags?.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {product.tags.map((tag) => (
-                <Link
-                  key={tag}
-                  href={`/shop?q=${encodeURIComponent(tag)}`}
-                  className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 hover:border-toy-orange hover:text-amber-600"
-                >
-                  #{tag}
-                </Link>
-              ))}
-            </div>
-          )}
         </div>
       </div>
 
       {/* Trust cards + product information accordions */}
       <section className="mt-10 space-y-3 sm:mt-12 sm:space-y-4">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:hidden">
           {TRUST_ITEMS.map((item) => (
             <div key={item.title} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4">
               <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl ${item.bg}`} aria-hidden="true">
@@ -372,7 +357,7 @@ export default async function ProductDetailPage({ params }) {
               Shop all →
             </Link>
           </div>
-          <div className="mt-5 grid grid-cols-2 gap-5 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item._id} product={item} />
             ))}

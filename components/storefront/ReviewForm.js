@@ -10,6 +10,7 @@ export default function ReviewForm({ productId }) {
   const [imagePreview, setImagePreview] = useState("");
   const [status, setStatus] = useState({ type: "", message: "" });
   const [saving, setSaving] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (!imageFile) {
@@ -81,10 +82,36 @@ export default function ReviewForm({ productId }) {
 
   return (
     <form onSubmit={submit} className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
-      <h3 className="text-lg font-black text-ink-900">Write a review</h3>
-      <p className="mt-1 text-sm text-slate-500">
-        Share how the toy worked for your family. Reviews are published after moderation.
-      </p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-black text-ink-900">Write a review</h3>
+          <p className="mt-1 text-sm text-slate-500">
+            Share how the toy worked for your family. Reviews are published after moderation.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls="review-form-fields"
+          aria-label={open ? "Collapse review form" : "Expand review form"}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f4edff] text-toy-purple transition hover:bg-toy-purple hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-toy-purple/50"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            className={`h-5 w-5 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      {open && (
+        <div id="review-form-fields">
 
       {status.message && (
         <div
@@ -202,6 +229,8 @@ export default function ReviewForm({ productId }) {
       >
         {saving ? "Submitting…" : "Submit review"}
       </button>
+        </div>
+      )}
     </form>
   );
 }

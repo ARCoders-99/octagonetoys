@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/providers/CartProvider";
-import { effectivePrice } from "@/lib/format";
+import { effectivePrice, unitPriceForQuantity } from "@/lib/format";
 import { CartIcon } from "./AddToCartButton";
 
 function Spinner() {
@@ -32,6 +32,15 @@ export default function StickyAddToCart({ product }) {
   const outOfStock = stock <= 0;
   const max = Math.max(1, Math.min(stock || 1, 99));
 
+  useEffect(() => {
+    const handleDeal = (event) => {
+      const next = Math.round(Number(event?.detail?.quantity)) || 1;
+      setQuantity(Math.max(1, Math.min(max, next)));
+    };
+    window.addEventListener("octagonetoys:deal-quantity", handleDeal);
+    return () => window.removeEventListener("octagonetoys:deal-quantity", handleDeal);
+  }, [max]);
+
   const handleAdd = () => {
     if (outOfStock || loading) return;
 
@@ -40,7 +49,7 @@ export default function StickyAddToCart({ product }) {
 
     setAdded(false);
     setLoading(true);
-    addItem({ ...product, price: effectivePrice(product) }, quantity);
+    addItem({ ...product, price: unitPriceForQuantity(effectivePrice(product), quantity) }, quantity);
 
     timers.current.push(
       setTimeout(() => {

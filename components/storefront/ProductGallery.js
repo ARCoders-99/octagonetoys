@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const ZOOM_SCALE = 2.2;
+const DESKTOP_PREVIEW_LIMIT = 5;
+const TABLET_PREVIEW_LIMIT = 3;
 
 function ExpandIcon() {
   return (
@@ -13,9 +15,9 @@ function ExpandIcon() {
   );
 }
 
-function Chevron({ direction = "left" }) {
+function Chevron({ direction = "left", className = "h-5 w-5", strokeWidth = 2 }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} className={className} aria-hidden="true">
       <path d={direction === "left" ? "m15 18-6-6 6-6" : "m9 6 6 6-6 6"} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -27,6 +29,11 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
   const [zoomed, setZoomed] = useState(false);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [isTablet, setIsTablet] = useState(false);
+  const [previewsExpanded, setPreviewsExpanded] = useState(false);
+
+  const previewLimit = isDesktop ? DESKTOP_PREVIEW_LIMIT : TABLET_PREVIEW_LIMIT;
 
   const dragState = useRef(null);
   const movedRef = useRef(false);
@@ -64,6 +71,26 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
   }, [resetZoom]);
 
   useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    const tabletQuery = window.matchMedia("(min-width: 640px) and (max-width: 1023px)");
+    const update = () => {
+      setIsDesktop(desktopQuery.matches);
+      setIsTablet(tabletQuery.matches);
+    };
+    update();
+    desktopQuery.addEventListener("change", update);
+    tabletQuery.addEventListener("change", update);
+    return () => {
+      desktopQuery.removeEventListener("change", update);
+      tabletQuery.removeEventListener("change", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if ((isDesktop || isTablet) && selected >= previewLimit) setPreviewsExpanded(true);
+  }, [isDesktop, isTablet, previewLimit, selected]);
+
+  useEffect(() => {
     if (!lightboxOpen) return undefined;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -88,6 +115,14 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
   }
 
   const active = images[selected] || images[0];
+
+  // Tablet shows the first 3 previews and desktop the first 5; when there are
+  // more, the last tile carries a "+N more" badge and clicking it reveals the
+  // rest (scrollable in the same strip).
+  const hasHiddenPreviews = (isDesktop || isTablet) && !previewsExpanded && images.length > previewLimit;
+  const visiblePreviews = hasHiddenPreviews ? images.slice(0, previewLimit) : images;
+  const hiddenPreviewCount = images.length - previewLimit;
+  const isMoreTile = (index) => hasHiddenPreviews && index === previewLimit - 1;
 
   const toggleZoom = () => {
     if (zoomed) {
@@ -159,7 +194,7 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
               }
             }}
             aria-label="Zoom image"
-            className="group relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl border border-slate-200 bg-white"
+            className="group relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-3xl border border-slate-200 bg-white max-sm:mx-auto max-sm:w-5/6"
           >
             <Image
               src={active.url}
@@ -190,26 +225,58 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
           </div>
         </div>
 
-        {/* Desktop/tablet previews — vertical strip on the right of the image */}
+        {/* Desktop/tablet previews — capped strip on the right, rest scrolls.
+            Desktop shows 5; extra images collapse behind a "+N more" tile on the 5th. */}
         {hasMultiple && (
-          <div className="hidden w-16 shrink-0 flex-col gap-2 sm:flex md:w-20">
-            {images.map((image, index) => (
+          <div className="hidden w-16 shrink-0 flex-col sm:flex md:w-20">
+            <div className="flex min-h-0 flex-col gap-2 overflow-y-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:max-h-[212px] md:max-h-[260px] lg:gap-1.5 lg:max-h-[304px] xl:gap-2 xl:max-h-[432px]">
+              {visiblePreviews.map((image, index) => (
+                <button
+                  key={`thumb-${image.url}-${index}`}
+                  type="button"
+                  onClick={() => {
+                    if (isMoreTile(index)) {
+                      setPreviewsExpanded(true);
+                      return;
+                    }
+                    setSelected(index);
+                    resetZoom();
+                  }}
+                  aria-label={isMoreTile(index) ? `Show ${hiddenPreviewCount} more images` : `View image ${index + 1}`}
+                  aria-pressed={!isMoreTile(index) && index === selected}
+                  className={`relative aspect-square w-full shrink-0 overflow-hidden rounded-xl border-2 bg-white transition lg:mx-auto lg:w-14 xl:w-full ${
+                    !isMoreTile(index) && index === selected ? "border-toy-purple shadow-sm" : "border-slate-200 hover:border-slate-400"
+                  }`}
+                >
+                  <Image src={image.url} alt={image.alt || `${name} image ${index + 1}`} fill sizes="80px" className="object-cover" />
+                  {isMoreTile(index) && (
+                    <span className="absolute inset-0 z-10 grid place-items-center bg-toy-purple/85 text-sm font-black text-white">
+                      +{hiddenPreviewCount} more
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {/* Plain chevrons to the right of the image, at its bottom edge */}
+            <div className="mt-auto flex items-center justify-center pt-2">
               <button
-                key={`thumb-${image.url}-${index}`}
                 type="button"
-                onClick={() => {
-                  setSelected(index);
-                  resetZoom();
-                }}
-                aria-label={`View image ${index + 1}`}
-                aria-pressed={index === selected}
-                className={`relative aspect-square w-full overflow-hidden rounded-xl border-2 bg-white transition ${
-                  index === selected ? "border-toy-purple shadow-sm" : "border-slate-200 hover:border-slate-400"
-                }`}
+                onClick={goPrev}
+                aria-label="Previous image"
+                className="grid h-10 w-8 place-items-center text-slate-900 transition hover:text-toy-purple active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-toy-purple/50 md:w-10"
               >
-                <Image src={image.url} alt={image.alt || `${name} image ${index + 1}`} fill sizes="80px" className="object-cover" />
+                <Chevron direction="left" className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.75} />
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next image"
+                className="grid h-10 w-8 place-items-center text-slate-900 transition hover:text-toy-purple active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-toy-purple/50 md:w-10"
+              >
+                <Chevron direction="right" className="h-6 w-6 md:h-7 md:w-7" strokeWidth={2.75} />
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -228,54 +295,33 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
                 }}
                 aria-label={`View image ${index + 1}`}
                 aria-pressed={index === selected}
-                className={`relative aspect-square w-14 shrink-0 overflow-hidden rounded-lg border-2 bg-white transition ${
+                style={{ width: "calc((100% - 1.5rem) / 3.5)" }}
+                className={`relative aspect-square shrink-0 overflow-hidden rounded-lg border-2 bg-white transition ${
                   index === selected ? "border-toy-purple" : "border-slate-200"
                 }`}
               >
-                <Image src={image.url} alt={image.alt || `${name} image ${index + 1}`} fill sizes="56px" className="object-cover" />
+                <Image src={image.url} alt={image.alt || `${name} image ${index + 1}`} fill sizes="80px" className="object-cover" />
               </button>
             ))}
           </div>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center">
             <button
               type="button"
               onClick={goPrev}
               aria-label="Previous image"
-              className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple active:scale-95"
+              className="grid h-10 w-8 place-items-center text-slate-900 transition hover:text-toy-purple active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-toy-purple/50"
             >
-              <Chevron direction="left" />
+              <Chevron direction="left" className="h-6 w-6" strokeWidth={2.75} />
             </button>
             <button
               type="button"
               onClick={goNext}
               aria-label="Next image"
-              className="grid h-9 w-9 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple active:scale-95"
+              className="grid h-10 w-8 place-items-center text-slate-900 transition hover:text-toy-purple active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-toy-purple/50"
             >
-              <Chevron direction="right" />
+              <Chevron direction="right" className="h-6 w-6" strokeWidth={2.75} />
             </button>
           </div>
-        </div>
-      )}
-
-      {/* Desktop/tablet: simple arrows at the bottom beside the image */}
-      {hasMultiple && (
-        <div className="hidden items-center justify-end gap-2 sm:flex">
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="Previous image"
-            className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple active:scale-95"
-          >
-            <Chevron direction="left" />
-          </button>
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="Next image"
-            className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-toy-purple hover:text-toy-purple active:scale-95"
-          >
-            <Chevron direction="right" />
-          </button>
         </div>
       )}
 

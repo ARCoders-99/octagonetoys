@@ -57,7 +57,7 @@ export default function RecentlyViewed({ product, currentSlug = "" }) {
         <h2 className="text-2xl font-bold text-ink-900">Recently viewed</h2>
         <span className="text-sm font-semibold text-slate-400">{items.length} item{items.length === 1 ? "" : "s"}</span>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-5 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((item) => (
           <ProductCard key={item.slug} product={item} />
         ))}
