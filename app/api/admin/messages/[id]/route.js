@@ -45,7 +45,7 @@ export const PATCH = withAdminAuth(async (req, context) => {
     const message = await Message.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: { isRead: Boolean(body.isRead) } },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
 
     if (!message) return jsonError("Message not found", 404);
@@ -64,7 +64,7 @@ export const DELETE = withAdminAuth(async (req, context) => {
     const message = await Message.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: { isDeleted: true } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!message) return jsonError("Message not found", 404);

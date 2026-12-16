@@ -16,6 +16,13 @@ import {
   toInt,
 } from "@/lib/server/api";
 import { syncProductCollections } from "@/lib/server/collections";
+import { normalizeAgeBuckets } from "@/lib/ageBuckets";
+import {
+  normalizeColorImages,
+  normalizeOptions,
+  normalizeVariants,
+  getProductStock,
+} from "@/lib/productVariants";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +53,7 @@ export const GET = withAdminAuth(async (req) => {
     const isFeatured = searchParams.get("isFeatured");
     const isActive = searchParams.get("isActive");
     const lowStock = searchParams.get("lowStock");
-    const sort = searchParams.get("sort") || "newest";
+    const sort = searchParams.get("sort") || "position";
 
     if (search) {
       const regex = new RegExp(escapeRegex(search), "i");
@@ -67,14 +74,10 @@ export const GET = withAdminAuth(async (req) => {
     }
 
     const sortMap = {
-      newest: { createdAt: -1 },
-      oldest: { createdAt: 1 },
-      name: { name: 1 },
-      price_asc: { price: 1 },
-      price_desc: { price: -1 },
-      stock_asc: { stock: 1 },
-      stock_desc: { stock: -1 },
       position: { position: 1, createdAt: -1 },
+      name_asc: { name: 1 },
+      name_desc: { name: -1 },
+      newest: { createdAt: -1 },
     };
 
     const [products, total] = await Promise.all([
@@ -123,6 +126,25 @@ export const POST = withAdminAuth(async (req) => {
       ? body.collectionIds.filter((id) => mongoose.Types.ObjectId.isValid(id))
       : [];
 
+    const ageBuckets = normalizeAgeBuckets(body.ageBuckets);
+    if (ageBuckets.length === 0) {
+      return jsonError("Select at least one age group", 400);
+    }
+
+    const options = normalizeOptions(body.options);
+    const hasVariants = options.length > 0 && body.hasVariants !== false;
+    const normalizedOptions = hasVariants ? options : [];
+    const images = normalizeImages(body.images);
+    const variants = hasVariants
+      ? normalizeVariants(normalizedOptions, body.variants, { basePrice: price })
+      : [];
+    const colorImages = hasVariants ? normalizeColorImages(normalizedOptions, body.colorImages, images) : [];
+    const stock = hasVariants ? getProductStock({ hasVariants: true, variants }) : Math.max(0, toInt(body.stock, 0));
+
+    if (hasVariants && variants.filter((v) => v.isActive).length === 0) {
+      return jsonError("Add at least one active variant", 400);
+    }
+
     const product = await Product.create({
       name: String(body.name).trim(),
       slug,
@@ -133,14 +155,18 @@ export const POST = withAdminAuth(async (req) => {
       salePrice,
       saleStart: body.saleStart ? new Date(body.saleStart) : null,
       saleEnd: body.saleEnd ? new Date(body.saleEnd) : null,
-      images: normalizeImages(body.images),
-      stock: Math.max(0, toInt(body.stock, 0)),
+      images,
+      options: normalizedOptions,
+      variants,
+      colorImages,
+      hasVariants,
+      stock,
       lowStockThreshold: Math.max(0, toInt(body.lowStockThreshold, 5)),
       isActive: body.isActive !== false,
       isFeatured: body.isFeatured === true,
       collectionIds,
       tags: Array.isArray(body.tags) ? body.tags.map(String).map((tag) => tag.trim()).filter(Boolean) : [],
-      position: toInt(body.position, 0),
+      ageBuckets,
       metaTitle: String(body.metaTitle || "").trim(),
       metaDescription: String(body.metaDescription || "").trim(),
       metaKeywords: Array.isArray(body.metaKeywords) ? body.metaKeywords.map(String) : [],

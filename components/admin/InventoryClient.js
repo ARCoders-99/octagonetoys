@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
 import {
   Badge,
@@ -102,27 +103,28 @@ export default function InventoryClient() {
 
       <ErrorBanner message={error} onRetry={() => load(search, lowStockOnly)} />
       {success && (
-        <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+        <div className="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700">
+          <AdminIcon name="check" className="h-4 w-4 shrink-0 text-slate-500" />
           {success}
         </div>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Units in stock</p>
-          <p className="mt-1 text-2xl font-black text-ink-900">{summary.units}</p>
+        <div className="rounded-lg border border-slate-200 bg-white p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Units in stock</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{summary.units}</p>
         </div>
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-          <p className="text-xs font-bold uppercase tracking-wide text-amber-700">Low stock</p>
-          <p className="mt-1 text-2xl font-black text-ink-900">{summary.low}</p>
+        <div className="rounded-lg border border-slate-200 bg-white p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Low stock</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{summary.low}</p>
         </div>
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-5">
-          <p className="text-xs font-bold uppercase tracking-wide text-rose-700">Out of stock</p>
-          <p className="mt-1 text-2xl font-black text-ink-900">{summary.out}</p>
+        <div className="rounded-lg border border-slate-200 bg-white p-5">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Out of stock</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{summary.out}</p>
         </div>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-lg border border-slate-200 bg-white p-4">
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -136,7 +138,7 @@ export default function InventoryClient() {
             placeholder="Search products…"
             className={`${inputClass} max-w-sm`}
           />
-          <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+          <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
             <input
               type="checkbox"
               checked={lowStockOnly}
@@ -144,11 +146,12 @@ export default function InventoryClient() {
                 setLowStockOnly(event.target.checked);
                 load(search, event.target.checked);
               }}
-              className="h-4 w-4 rounded text-brand-600"
+              className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900"
             />
             Low stock only
           </label>
-          <button type="submit" className="rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-ink-800">
+          <button type="submit" className={buttonPrimary}>
+            <AdminIcon name="search" className="h-4 w-4" />
             Search
           </button>
         </form>
@@ -157,18 +160,18 @@ export default function InventoryClient() {
       {loading ? (
         <Spinner label="Loading inventory…" />
       ) : products.length === 0 ? (
-        <EmptyState icon="📦" title="No products found" description="Add products to start tracking stock." />
+        <EmptyState icon="inventory" title="No products found" description="Add products to start tracking stock." />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
                 <tr>
-                  <th className="px-4 py-3 font-bold">Product</th>
-                  <th className="px-4 py-3 font-bold">Price</th>
-                  <th className="px-4 py-3 font-bold">Status</th>
-                  <th className="px-4 py-3 font-bold">Stock</th>
-                  <th className="px-4 py-3 text-right font-bold">Update</th>
+                  <th className="px-4 py-3 font-medium">Product</th>
+                  <th className="px-4 py-3 font-medium">Price</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Stock</th>
+                  <th className="px-4 py-3 text-right font-medium">Update</th>
                 </tr>
               </thead>
               <tbody>
@@ -186,11 +189,13 @@ export default function InventoryClient() {
                             {product.images?.[0]?.url ? (
                               <Image src={product.images[0].url} alt={product.name} fill sizes="44px" className="object-cover" />
                             ) : (
-                              <div className="grid h-full place-items-center text-base">🧸</div>
+                              <div className="grid h-full place-items-center text-slate-300">
+                                <AdminIcon name="imageOff" className="h-5 w-5" />
+                              </div>
                             )}
                           </div>
                           <div className="min-w-0">
-                            <Link href={`/admin/products/${product._id}/edit`} className="block truncate font-bold text-ink-900 hover:text-brand-700">
+                            <Link href={`/admin/products/${product._id}/edit`} className="block truncate font-medium text-slate-900 hover:text-slate-700">
                               {product.name}
                             </Link>
                             <p className="text-xs text-slate-400">
@@ -199,7 +204,7 @@ export default function InventoryClient() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 font-bold text-ink-900">{formatPrice(product.price)}</td>
+                      <td className="px-4 py-3 font-medium text-slate-900">{formatPrice(product.price)}</td>
                       <td className="px-4 py-3">
                         <Badge tone={out ? "danger" : low ? "warning" : "success"}>
                           {out ? "Out of stock" : low ? "Low stock" : "Healthy"}
@@ -211,9 +216,10 @@ export default function InventoryClient() {
                             type="button"
                             onClick={() => adjust(product, -1)}
                             disabled={Number(drafts[product._id]) <= 0}
-                            className="h-8 w-8 rounded-lg border border-slate-200 text-base font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-40"
+                            aria-label="Decrease stock"
+                            className="grid h-8 w-8 place-items-center rounded-md border border-slate-300 text-slate-600 hover:border-slate-400 disabled:opacity-40"
                           >
-                            −
+                            <AdminIcon name="minus" className="h-4 w-4" />
                           </button>
                           <input
                             type="number"
@@ -223,14 +229,15 @@ export default function InventoryClient() {
                             onChange={(event) =>
                               setDrafts((current) => ({ ...current, [product._id]: event.target.value }))
                             }
-                            className="w-20 rounded-lg border border-slate-200 px-2 py-1.5 text-center text-sm font-bold outline-none focus:border-brand-500"
+                            className="w-20 rounded-md border border-slate-300 px-2 py-1.5 text-center text-sm font-medium text-slate-900 outline-none focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
                           />
                           <button
                             type="button"
                             onClick={() => adjust(product, 1)}
-                            className="h-8 w-8 rounded-lg border border-slate-200 text-base font-bold text-slate-600 hover:bg-slate-50"
+                            aria-label="Increase stock"
+                            className="grid h-8 w-8 place-items-center rounded-md border border-slate-300 text-slate-600 hover:border-slate-400"
                           >
-                            +
+                            <AdminIcon name="plus" className="h-4 w-4" />
                           </button>
                         </div>
                       </td>
@@ -239,8 +246,9 @@ export default function InventoryClient() {
                           type="button"
                           onClick={() => saveStock(product)}
                           disabled={busyId === product._id || String(stock) === String(drafts[product._id])}
-                          className="rounded-lg bg-ink-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-ink-800 disabled:opacity-40"
+                          className={`${buttonPrimary} px-3 py-1.5 text-xs disabled:opacity-40`}
                         >
+                          <AdminIcon name="check" className="h-3.5 w-3.5" />
                           {busyId === product._id ? "Saving…" : "Save"}
                         </button>
                       </td>

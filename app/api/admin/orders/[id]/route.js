@@ -108,7 +108,7 @@ export const PATCH = withAdminAuth(async (req, context) => {
           const updated = await Product.findOneAndUpdate(
             { _id: item.productId, stock: { $gte: item.quantity } },
             { $inc: { stock: -item.quantity, soldCount: item.quantity } },
-            { new: true }
+            { returnDocument: "after" }
           );
           if (!updated) {
             throw Object.assign(
@@ -142,7 +142,7 @@ export const PATCH = withAdminAuth(async (req, context) => {
     }
 
     const order = await Order.findOneAndUpdate({ _id: id, isDeleted: false }, mongoUpdate, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     })
       .populate("customerId", "email name phone")

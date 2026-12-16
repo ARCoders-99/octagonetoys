@@ -40,7 +40,7 @@ export const PATCH = withAdminAuth(async (req, context) => {
     const review = await Review.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     ).lean();
 
     if (!review) return jsonError("Review not found", 404);
@@ -62,7 +62,7 @@ export const DELETE = withAdminAuth(async (req, context) => {
     const review = await Review.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: { isDeleted: true, isApproved: false } },
-      { new: true }
+      { returnDocument: "after" }
     ).lean();
 
     if (!review) return jsonError("Review not found", 404);

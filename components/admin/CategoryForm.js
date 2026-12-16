@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
 import {
   Card,
@@ -11,6 +12,7 @@ import {
   Field,
   PageHeader,
   Spinner,
+  buttonDanger,
   buttonPrimary,
   buttonSecondary,
   inputClass,
@@ -22,7 +24,6 @@ const EMPTY_FORM = {
   image: "",
   imagePublicId: "",
   collectionId: "",
-  position: "0",
   isActive: true,
 };
 
@@ -66,7 +67,6 @@ export default function CategoryForm({ categoryId = null }) {
             image: category.image || "",
             imagePublicId: category.imagePublicId || "",
             collectionId: category.collectionId?._id || "",
-            position: String(category.position ?? 0),
             isActive: category.isActive !== false,
           });
           setSlugTouched(true);
@@ -137,7 +137,6 @@ export default function CategoryForm({ categoryId = null }) {
       image: form.image,
       imagePublicId: form.imagePublicId,
       collectionId: form.collectionId || "none",
-      position: Math.round(Number(form.position) || 0),
       isActive: form.isActive,
     };
 
@@ -164,9 +163,11 @@ export default function CategoryForm({ categoryId = null }) {
         description="This card appears in the home page 'Shop by Category' section. A transparent PNG looks best on the white card."
       >
         <Link href="/admin/categories" className={buttonSecondary}>
+          <AdminIcon name="close" className="h-4 w-4" />
           Cancel
         </Link>
         <button type="submit" disabled={saving} className={buttonPrimary}>
+          <AdminIcon name="check" className="h-4 w-4" />
           {saving ? "Saving…" : isEdit ? "Save changes" : "Create category"}
         </button>
       </PageHeader>
@@ -176,7 +177,7 @@ export default function CategoryForm({ categoryId = null }) {
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <Card>
-            <h2 className="text-lg font-black text-ink-900">Details</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Details</h2>
             <div className="mt-4 space-y-4">
               <Field label="Category name *" hint="Shown under the image on the storefront.">
                 <input
@@ -202,7 +203,7 @@ export default function CategoryForm({ categoryId = null }) {
           </Card>
 
           <Card>
-            <h2 className="text-lg font-black text-ink-900">Where it links</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Where it links</h2>
             <p className="mt-1 text-xs text-slate-500">
               Pick the collection this card should open. Leave it empty to fall back to a shop search
               for the category name.
@@ -226,9 +227,10 @@ export default function CategoryForm({ categoryId = null }) {
               {form.collectionId && (
                 <Link
                   href={`/admin/collections/${form.collectionId}/edit`}
-                  className="inline-flex text-xs font-bold text-brand-700 underline"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-900 underline underline-offset-2"
                 >
-                  Edit the linked collection →
+                  Edit the linked collection
+                  <AdminIcon name="arrowRight" className="h-3.5 w-3.5" />
                 </Link>
               )}
             </div>
@@ -237,11 +239,11 @@ export default function CategoryForm({ categoryId = null }) {
 
         <div className="space-y-6">
           <Card>
-            <h2 className="text-lg font-black text-ink-900">Card image</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Card image</h2>
             <p className="mt-1 text-xs text-slate-500">
               Transparent PNG recommended so it blends into the white card.
             </p>
-            <div className="mt-3 overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+            <div className="mt-3 overflow-hidden rounded-md border border-slate-200 bg-slate-50">
               <div className="relative aspect-square">
                 {form.image ? (
                   <Image
@@ -252,13 +254,16 @@ export default function CategoryForm({ categoryId = null }) {
                     className="object-contain p-5"
                   />
                 ) : (
-                  <div className="grid h-full place-items-center text-4xl">🎠</div>
+                  <div className="grid h-full place-items-center text-slate-300">
+                    <AdminIcon name="categories" className="h-8 w-8" />
+                  </div>
                 )}
               </div>
             </div>
 
             <div className="mt-3 flex gap-2">
               <label className={`${buttonSecondary} flex-1 cursor-pointer justify-center`}>
+                <AdminIcon name="upload" className="h-4 w-4" />
                 {uploading ? "Uploading…" : "Upload image"}
                 <input
                   type="file"
@@ -272,8 +277,9 @@ export default function CategoryForm({ categoryId = null }) {
                 <button
                   type="button"
                   onClick={() => setForm((current) => ({ ...current, image: "", imagePublicId: "" }))}
-                  className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50"
+                  className={buttonDanger}
                 >
+                  <AdminIcon name="trash" className="h-4 w-4" />
                   Remove
                 </button>
               )}
@@ -290,11 +296,11 @@ export default function CategoryForm({ categoryId = null }) {
           </Card>
 
           <Card>
-            <h2 className="text-lg font-black text-ink-900">Publishing</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Publishing</h2>
             <div className="mt-4 space-y-3">
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5">
+              <label className="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2.5">
                 <span>
-                  <span className="block text-sm font-bold text-ink-900">Active</span>
+                  <span className="block text-sm font-medium text-slate-900">Active</span>
                   <span className="block text-xs text-slate-500">Show on the storefront.</span>
                 </span>
                 <input
@@ -302,23 +308,14 @@ export default function CategoryForm({ categoryId = null }) {
                   name="isActive"
                   checked={form.isActive}
                   onChange={update}
-                  className="h-4 w-4 rounded text-brand-600"
+                  className="h-4 w-4 rounded text-slate-900"
                 />
               </label>
-              <Field label="Display order" hint="Lower numbers appear first.">
-                <input
-                  name="position"
-                  type="number"
-                  step="1"
-                  value={form.position}
-                  onChange={update}
-                  className={inputClass}
-                />
-              </Field>
             </div>
           </Card>
 
           <button type="submit" disabled={saving} className={`${buttonPrimary} w-full`}>
+            <AdminIcon name="check" className="h-4 w-4" />
             {saving ? "Saving…" : isEdit ? "Save changes" : "Create category"}
           </button>
         </div>

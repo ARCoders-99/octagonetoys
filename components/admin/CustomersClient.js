@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
 import {
   Badge,
@@ -8,6 +9,7 @@ import {
   ErrorBanner,
   PageHeader,
   Spinner,
+  buttonPrimary,
   buttonSecondary,
   inputClass,
 } from "@/components/admin/ui";
@@ -92,7 +94,7 @@ export default function CustomersClient({ initialSearch = "" }) {
 
       <ErrorBanner message={error} onRetry={() => load(search, page)} />
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-lg border border-slate-200 bg-white p-4">
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -107,7 +109,8 @@ export default function CustomersClient({ initialSearch = "" }) {
             placeholder="Search name, email, phone…"
             className={`${inputClass} max-w-sm`}
           />
-          <button type="submit" className="rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-bold text-white hover:bg-ink-800">
+          <button type="submit" className={buttonPrimary}>
+            <AdminIcon name="search" className="h-4 w-4" />
             Search
           </button>
         </form>
@@ -120,23 +123,23 @@ export default function CustomersClient({ initialSearch = "" }) {
         <Spinner label="Loading customers…" />
       ) : customers.length === 0 ? (
         <EmptyState
-          icon="👥"
+          icon="customers"
           title="No customers found"
           description="Customers appear here after they create an account or place a signed-in order."
         />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
                 <tr>
-                  <th className="px-4 py-3 font-bold">Customer</th>
-                  <th className="px-4 py-3 font-bold">Joined</th>
-                  <th className="px-4 py-3 font-bold">Orders</th>
-                  <th className="px-4 py-3 font-bold">Total spent</th>
-                  <th className="px-4 py-3 font-bold">Last order</th>
-                  <th className="px-4 py-3 font-bold">Status</th>
-                  <th className="px-4 py-3 text-right font-bold">Actions</th>
+                  <th className="px-4 py-3 font-medium">Customer</th>
+                  <th className="px-4 py-3 font-medium">Joined</th>
+                  <th className="px-4 py-3 font-medium">Orders</th>
+                  <th className="px-4 py-3 font-medium">Total spent</th>
+                  <th className="px-4 py-3 font-medium">Last order</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -144,11 +147,11 @@ export default function CustomersClient({ initialSearch = "" }) {
                   <tr key={customer._id} className="border-t border-slate-100">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-100 text-xs font-black text-brand-800">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-slate-100 text-xs font-semibold text-slate-800">
                           {initials(customer.name || customer.email)}
                         </span>
                         <div className="min-w-0">
-                          <p className="truncate font-bold text-ink-900">
+                          <p className="truncate font-medium text-slate-900">
                             {customer.name ||
                               `${customer.firstName || ""} ${customer.lastName || ""}`.trim() ||
                               "Customer"}
@@ -160,7 +163,7 @@ export default function CustomersClient({ initialSearch = "" }) {
                     </td>
                     <td className="px-4 py-3 text-slate-500">{formatDate(customer.createdAt)}</td>
                     <td className="px-4 py-3 font-semibold text-slate-700">{customer.orderCount || 0}</td>
-                    <td className="px-4 py-3 font-bold text-ink-900">{formatPrice(customer.totalSpent || 0)}</td>
+                    <td className="px-4 py-3 font-medium text-slate-900">{formatPrice(customer.totalSpent || 0)}</td>
                     <td className="px-4 py-3 text-slate-500">
                       {customer.lastOrderAt ? formatDate(customer.lastOrderAt) : "—"}
                     </td>
@@ -175,16 +178,21 @@ export default function CustomersClient({ initialSearch = "" }) {
                           type="button"
                           onClick={() => toggleActive(customer)}
                           disabled={busyId === customer._id}
-                          className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:border-slate-300 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400 disabled:opacity-50"
                         >
+                          <AdminIcon
+                            name={customer.isActive ? "eyeOff" : "eye"}
+                            className="h-3.5 w-3.5"
+                          />
                           {customer.isActive ? "Disable" : "Enable"}
                         </button>
                         <button
                           type="button"
                           onClick={() => removeCustomer(customer)}
                           disabled={busyId === customer._id}
-                          className="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-900 hover:text-slate-900 disabled:opacity-50"
                         >
+                          <AdminIcon name="trash" className="h-3.5 w-3.5" />
                           Delete
                         </button>
                       </div>

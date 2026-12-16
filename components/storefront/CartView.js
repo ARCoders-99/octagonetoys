@@ -114,7 +114,7 @@ export default function CartView() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px] max-sm:mt-4 max-sm:gap-4">
         <div className="space-y-4 max-sm:space-y-3">
           {items.map((item) => (
-            <div key={item.productId} className="flex gap-4 rounded-3xl border border-slate-200 bg-white p-4 transition hover:border-toy-purple/30 hover:shadow-sm max-sm:gap-3 max-sm:rounded-2xl max-sm:p-3 max-sm:hover:border-amber-200">
+            <div key={item.lineId || item.productId} className="flex gap-4 rounded-3xl border border-slate-200 bg-white p-4 transition hover:border-toy-purple/30 hover:shadow-sm max-sm:gap-3 max-sm:rounded-2xl max-sm:p-3 max-sm:hover:border-amber-200">
               <Link href={`/product/${item.slug}`} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-slate-100 bg-[#f7f2ff] max-sm:h-20 max-sm:w-20 max-sm:bg-amber-50 sm:h-28 sm:w-28">
                 {item.image ? (
                   <Image src={item.image} alt={item.name} fill sizes="112px" className="object-cover" />
@@ -129,11 +129,12 @@ export default function CartView() {
                     <Link href={`/product/${item.slug}`} className="line-clamp-2 font-normal text-slate-900 hover:text-toy-purple max-sm:text-[13px] max-sm:leading-snug max-sm:hover:text-amber-600 lg:text-lg">
                       {item.name}
                     </Link>
+                    {item.variantLabel && <p className="mt-1 text-xs font-medium text-slate-500">{item.variantLabel}</p>}
                     <p className="mt-1 text-sm text-slate-500 max-sm:mt-0.5 max-sm:text-xs">{formatPrice(item.price)} each</p>
                   </div>
                   <button
                     type="button"
-                    onClick={() => removeItem(item.productId)}
+                    onClick={() => removeItem(item.lineId || item.productId)}
                     className="cursor-pointer rounded-full p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 max-sm:p-1"
                     aria-label={`Remove ${item.name}`}
                   >
@@ -147,7 +148,7 @@ export default function CartView() {
                   <div className="flex items-center rounded-full border border-slate-200 bg-white">
                     <button
                       type="button"
-                      onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                      onClick={() => updateQuantity(item.lineId || item.productId, item.quantity - 1)}
                       className="cursor-pointer px-3 py-1.5 text-slate-500 transition hover:text-toy-purple max-sm:px-2.5 max-sm:py-1 max-sm:text-sm max-sm:hover:text-amber-600 sm:px-3.5 sm:py-2"
                       aria-label="Decrease quantity"
                     >
@@ -156,7 +157,7 @@ export default function CartView() {
                     <span className="min-w-8 text-center text-sm font-bold max-sm:min-w-7 max-sm:text-xs sm:text-[15px]">{item.quantity}</span>
                     <button
                       type="button"
-                      onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                      onClick={() => updateQuantity(item.lineId || item.productId, item.quantity + 1)}
                       className="cursor-pointer px-3 py-1.5 text-slate-500 transition hover:text-toy-purple max-sm:px-2.5 max-sm:py-1 max-sm:text-sm max-sm:hover:text-amber-600 sm:px-3.5 sm:py-2"
                       aria-label="Increase quantity"
                     >

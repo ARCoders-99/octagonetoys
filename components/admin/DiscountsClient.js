@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
 import {
   Badge,
@@ -10,6 +11,7 @@ import {
   Field,
   PageHeader,
   Spinner,
+  buttonDanger,
   buttonPrimary,
   buttonSecondary,
   inputClass,
@@ -213,20 +215,22 @@ export default function DiscountsClient() {
           }}
           className={buttonPrimary}
         >
-          {showForm ? "Close form" : "+ New discount"}
+          <AdminIcon name={showForm ? "close" : "plus"} className="h-4 w-4" />
+          {showForm ? "Close form" : "New discount"}
         </button>
       </PageHeader>
 
       <ErrorBanner message={error} onRetry={load} />
       {success && (
-        <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+        <div className="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700">
+          <AdminIcon name="check" className="h-4 w-4 shrink-0 text-slate-500" />
           {success}
         </div>
       )}
 
       {showForm && (
-        <Card>
-          <h2 className="text-lg font-black text-ink-900">
+        <Card className="p-5">
+          <h2 className="text-lg font-semibold text-slate-900">
             {editingId ? "Edit discount" : "Create a discount"}
           </h2>
 
@@ -272,8 +276,8 @@ export default function DiscountsClient() {
               <Field label="Usage limit" hint="Blank = unlimited.">
                 <input name="usageLimit" type="number" min="0" step="1" value={form.usageLimit} onChange={update} className={inputClass} placeholder="Unlimited" />
               </Field>
-              <label className="flex items-center gap-2 self-end rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-700">
-                <input type="checkbox" name="isActive" checked={form.isActive} onChange={update} className="h-4 w-4 rounded text-brand-600" />
+              <label className="flex items-center gap-2 self-end rounded-md border border-slate-300 px-3 py-2.5 text-sm font-medium text-slate-700">
+                <input type="checkbox" name="isActive" checked={form.isActive} onChange={update} className="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
                 Active
               </label>
             </div>
@@ -287,9 +291,11 @@ export default function DiscountsClient() {
                 }}
                 className={buttonSecondary}
               >
+                <AdminIcon name="close" className="h-4 w-4" />
                 Cancel
               </button>
               <button type="submit" disabled={saving} className={buttonPrimary}>
+                <AdminIcon name="check" className="h-4 w-4" />
                 {saving ? "Saving…" : editingId ? "Save changes" : "Create discount"}
               </button>
             </div>
@@ -301,7 +307,7 @@ export default function DiscountsClient() {
         <Spinner label="Loading discounts…" />
       ) : discounts.length === 0 ? (
         <EmptyState
-          icon="🎯"
+          icon="discounts"
           title="No discounts yet"
           description="Create a promo code to drive your first sale."
         >
@@ -313,40 +319,41 @@ export default function DiscountsClient() {
             }}
             className={buttonPrimary}
           >
+            <AdminIcon name="plus" className="h-4 w-4" />
             New discount
           </button>
         </EmptyState>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
+              <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="px-4 py-3 font-bold">Code</th>
-                  <th className="px-4 py-3 font-bold">Value</th>
-                  <th className="px-4 py-3 font-bold">Min spend</th>
-                  <th className="px-4 py-3 font-bold">Usage</th>
-                  <th className="px-4 py-3 font-bold">Valid</th>
-                  <th className="px-4 py-3 font-bold">Status</th>
-                  <th className="px-4 py-3 text-right font-bold">Actions</th>
+                  <th className="px-4 py-3 font-medium">Code</th>
+                  <th className="px-4 py-3 font-medium">Value</th>
+                  <th className="px-4 py-3 font-medium">Min spend</th>
+                  <th className="px-4 py-3 font-medium">Usage</th>
+                  <th className="px-4 py-3 font-medium">Valid</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {discounts.map((discount) => (
                   <tr key={discount._id} className="border-t border-slate-100">
                     <td className="px-4 py-3">
-                      <p className="font-black text-ink-900">{discount.code}</p>
+                      <p className="font-medium text-slate-900">{discount.code}</p>
                       {discount.description && (
-                        <p className="text-xs text-slate-400">{discount.description}</p>
+                        <p className="text-xs text-slate-500">{discount.description}</p>
                       )}
                     </td>
-                    <td className="px-4 py-3 font-bold text-ink-900">
+                    <td className="px-4 py-3 font-medium text-slate-900">
                       {discount.discountType === "percentage"
                         ? `${discount.discountValue}% off`
                         : `${formatPrice(discount.discountValue)} off`}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
-                      {discount.minSubtotal ? formatPrice(discount.minSubtotal) : "—"}
+                      {discount.minSubtotal ? formatPrice(discount.minSubtotal) : "None"}
                     </td>
                     <td className="px-4 py-3 text-slate-600">
                       {discount.usedCount || 0}
@@ -358,7 +365,7 @@ export default function DiscountsClient() {
                       {discount.endsAt ? `until ${formatDate(discount.endsAt)}` : "no end date"}
                     </td>
                     <td className="px-4 py-3">
-                      <Badge tone={discount.isActive ? "success" : "slate"}>
+                      <Badge tone="slate">
                         {discount.isActive ? "Active" : "Paused"}
                       </Badge>
                     </td>
@@ -367,24 +374,30 @@ export default function DiscountsClient() {
                         <button
                           type="button"
                           onClick={() => startEdit(discount)}
-                          className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-ink-700 hover:border-slate-300"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400"
                         >
+                          <AdminIcon name="pencil" className="h-3.5 w-3.5" />
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => toggleActive(discount)}
                           disabled={busyId === discount._id}
-                          className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:border-slate-300 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400 disabled:opacity-50"
                         >
+                          <AdminIcon
+                            name={discount.isActive ? "eyeOff" : "eye"}
+                            className="h-3.5 w-3.5"
+                          />
                           {discount.isActive ? "Pause" : "Activate"}
                         </button>
                         <button
                           type="button"
                           onClick={() => removeDiscount(discount)}
                           disabled={busyId === discount._id}
-                          className="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-50"
+                          className={`${buttonDanger} px-2.5 py-1.5 text-xs disabled:opacity-50`}
                         >
+                          <AdminIcon name="trash" className="h-3.5 w-3.5" />
                           Delete
                         </button>
                       </div>

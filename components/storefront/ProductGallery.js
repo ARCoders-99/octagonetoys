@@ -49,6 +49,11 @@ export default function ProductGallery({ images = [], name = "Product", salePerc
     movedRef.current = false;
   }, []);
 
+  useEffect(() => {
+    setSelected(0);
+    resetZoom();
+  }, [images, resetZoom]);
+
   const goPrev = useCallback(() => {
     setSelected((index) => (index - 1 + images.length) % images.length);
     resetZoom();

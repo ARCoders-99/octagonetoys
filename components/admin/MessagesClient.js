@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
 import {
   Badge,
@@ -97,12 +98,12 @@ export default function MessagesClient() {
         title="Messages"
         description="Contact-form submissions from the storefront. Opening a message marks it as read."
       >
-        <Badge tone={unreadCount ? "warning" : "slate"}>{unreadCount} unread</Badge>
+        <Badge tone="slate">{unreadCount} unread</Badge>
       </PageHeader>
 
       <ErrorBanner message={error} onRetry={() => load(search, unreadOnly, page)} />
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-lg border border-slate-200 bg-white p-4">
         <form onSubmit={applyFilters} className="flex flex-wrap items-center gap-3">
           <input
             value={search}
@@ -124,6 +125,7 @@ export default function MessagesClient() {
             Unread only
           </label>
           <button type="submit" className={buttonSecondary}>
+            <AdminIcon name="search" className="h-4 w-4" />
             Search
           </button>
         </form>
@@ -132,7 +134,7 @@ export default function MessagesClient() {
       {loading ? (
         <Spinner label="Loading messages…" />
       ) : messages.length === 0 ? (
-        <EmptyState icon="✉️" title="No messages" description="New contact-form messages will appear here." />
+        <EmptyState icon="messages" title="No messages" description="New contact-form messages will appear here." />
       ) : (
         <div className="space-y-3">
           {messages.map((message) => {
@@ -140,8 +142,8 @@ export default function MessagesClient() {
             return (
               <div
                 key={message._id}
-                className={`rounded-2xl border bg-white shadow-sm transition ${
-                  message.isRead ? "border-slate-200" : "border-amber-300 ring-1 ring-amber-100"
+                className={`rounded-lg border bg-white transition ${
+                  message.isRead ? "border-slate-200" : "border-slate-400 ring-1 ring-slate-200"
                 }`}
               >
                 <button
@@ -150,9 +152,9 @@ export default function MessagesClient() {
                   className="flex w-full flex-wrap items-center justify-between gap-3 px-5 py-4 text-left"
                 >
                   <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-2 font-black text-ink-900">
+                    <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900">
                       {message.name}
-                      {!message.isRead && <Badge tone="warning">New</Badge>}
+                      {!message.isRead && <Badge tone="slate">New</Badge>}
                     </p>
                     <p className="truncate text-xs text-slate-500">
                       {message.email} · {formatDateTime(message.createdAt)}
@@ -161,7 +163,7 @@ export default function MessagesClient() {
                       <p className="mt-1 text-sm font-semibold text-slate-700">{message.subject}</p>
                     )}
                   </div>
-                  <span className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                  <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
                     {open ? "Hide" : "Open"}
                   </span>
                 </button>
@@ -178,10 +180,12 @@ export default function MessagesClient() {
                         )}`}
                         className={buttonSecondary}
                       >
+                        <AdminIcon name="messages" className="h-4 w-4" />
                         Reply by email
                       </a>
                       {message.phone && (
                         <a href={`tel:${message.phone.replace(/[^\d+]/g, "")}`} className={buttonSecondary}>
+                          <AdminIcon name="phone" className="h-4 w-4" />
                           Call
                         </a>
                       )}
@@ -191,6 +195,10 @@ export default function MessagesClient() {
                         disabled={busyId === message._id}
                         className={buttonSecondary}
                       >
+                        <AdminIcon
+                          name={message.isRead ? "eyeOff" : "eye"}
+                          className="h-4 w-4"
+                        />
                         Mark as {message.isRead ? "unread" : "read"}
                       </button>
                       <button
@@ -199,6 +207,7 @@ export default function MessagesClient() {
                         disabled={busyId === message._id}
                         className={buttonDanger}
                       >
+                        <AdminIcon name="trash" className="h-4 w-4" />
                         Delete
                       </button>
                     </div>
@@ -209,7 +218,7 @@ export default function MessagesClient() {
           })}
 
           {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+            <div className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-4 py-3 text-sm">
               <span className="text-slate-500">
                 Page {pagination.page} of {pagination.totalPages}
               </span>

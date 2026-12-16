@@ -88,7 +88,6 @@ export const PUT = withAdminAuth(async (req, context) => {
     if (body.image !== undefined) updates.image = String(body.image || "").trim();
     if (body.isActive !== undefined) updates.isActive = Boolean(body.isActive);
     if (body.isFeatured !== undefined) updates.isFeatured = Boolean(body.isFeatured);
-    if (body.position !== undefined) updates.position = toInt(body.position, 0);
     if (body.metaTitle !== undefined) updates.metaTitle = String(body.metaTitle || "").trim();
     if (body.metaDescription !== undefined) updates.metaDescription = String(body.metaDescription || "").trim();
 
@@ -104,7 +103,7 @@ export const PUT = withAdminAuth(async (req, context) => {
     const collection = await Collection.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     ).lean();
 
     if (!collection) return jsonError("Collection not found", 404);
@@ -130,7 +129,7 @@ export const DELETE = withAdminAuth(async (req, context) => {
     const collection = await Collection.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: { isDeleted: true, isActive: false } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!collection) return jsonError("Collection not found", 404);

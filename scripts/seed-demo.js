@@ -303,7 +303,7 @@ async function seedDemo() {
             position: collection.position,
           },
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
       );
       collectionDocs.set(collection.slug, doc);
     }
@@ -339,7 +339,7 @@ async function seedDemo() {
             isDeleted: false,
           },
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
       );
 
       productDocs.set(product.slug, doc);
@@ -407,7 +407,7 @@ async function seedDemo() {
           },
           $setOnInsert: { usedCount: 0 },
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
       );
     }
     console.log(`Upserted ${discountsSeed.length} discount codes`);

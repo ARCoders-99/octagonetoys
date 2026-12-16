@@ -14,6 +14,13 @@ import {
   toInt,
 } from "@/lib/server/api";
 import { syncProductCollections } from "@/lib/server/collections";
+import { normalizeAgeBuckets } from "@/lib/ageBuckets";
+import {
+  normalizeColorImages,
+  normalizeOptions,
+  normalizeVariants,
+  getProductStock,
+} from "@/lib/productVariants";
 
 export const dynamic = "force-dynamic";
 
@@ -112,11 +119,54 @@ export const PUT = withAdminAuth(async (req, context) => {
         ? body.tags.map(String).map((tag) => tag.trim()).filter(Boolean)
         : [];
     }
-    if (body.position !== undefined) updates.position = toInt(body.position, 0);
+    if (body.ageBuckets !== undefined) {
+      const ageBuckets = normalizeAgeBuckets(body.ageBuckets);
+      if (ageBuckets.length === 0) {
+        return jsonError("Select at least one age group", 400);
+      }
+      updates.ageBuckets = ageBuckets;
+    }
     if (body.metaTitle !== undefined) updates.metaTitle = String(body.metaTitle || "").trim();
     if (body.metaDescription !== undefined) updates.metaDescription = String(body.metaDescription || "").trim();
     if (body.metaKeywords !== undefined) {
       updates.metaKeywords = Array.isArray(body.metaKeywords) ? body.metaKeywords.map(String) : [];
+    }
+
+    const touchesVariants =
+      body.options !== undefined ||
+      body.variants !== undefined ||
+      body.colorImages !== undefined ||
+      body.hasVariants !== undefined;
+
+    if (touchesVariants) {
+      const existing = await Product.findOne({ _id: id, isDeleted: false }).lean();
+      if (!existing) return jsonError("Product not found", 404);
+
+      const basePrice = updates.price !== undefined ? updates.price : existing.price;
+      const baseImages = updates.images !== undefined ? updates.images : (existing.images || []);
+      const options = body.options !== undefined ? normalizeOptions(body.options) : (existing.options || []);
+      const hasVariants = body.hasVariants !== undefined
+        ? Boolean(body.hasVariants) && options.length > 0
+        : (body.options !== undefined ? options.length > 0 : Boolean(existing.hasVariants)) && options.length > 0;
+      const normalizedOptions = hasVariants ? options : [];
+      const variants = hasVariants
+        ? normalizeVariants(normalizedOptions, body.variants !== undefined ? body.variants : (existing.variants || []), { basePrice })
+        : [];
+      const colorImages = hasVariants
+        ? normalizeColorImages(normalizedOptions, body.colorImages !== undefined ? body.colorImages : (existing.colorImages || []), baseImages)
+        : [];
+
+      if (hasVariants && variants.filter((v) => v.isActive).length === 0) {
+        return jsonError("Add at least one active variant", 400);
+      }
+
+      updates.options = normalizedOptions;
+      updates.variants = variants;
+      updates.colorImages = colorImages;
+      updates.hasVariants = hasVariants;
+      updates.stock = hasVariants ? getProductStock({ hasVariants: true, variants }) : (updates.stock !== undefined ? updates.stock : Math.max(0, toInt(existing.stock, 0)));
+    } else if (updates.stock === undefined && (updates.price !== undefined || updates.salePrice !== undefined)) {
+      // no-op for non-variant price updates
     }
 
     if (!Object.keys(updates).length) return jsonError("No updatable fields provided", 400);
@@ -124,7 +174,7 @@ export const PUT = withAdminAuth(async (req, context) => {
     const product = await Product.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     )
       .populate("collectionIds", "name slug")
       .lean();
@@ -152,7 +202,7 @@ export const DELETE = withAdminAuth(async (req, context) => {
     const product = await Product.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: { isDeleted: true, isActive: false } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!product) return jsonError("Product not found", 404);

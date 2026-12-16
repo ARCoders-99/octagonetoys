@@ -27,7 +27,7 @@ function lowStockCount(seed) {
   return 12 + hash;
 }
 
-export default function ProductActions({ product, quantity: controlledQuantity, onQuantityChange, unitPrice }) {
+export default function ProductActions({ product, quantity: controlledQuantity, onQuantityChange, unitPrice, canAddToCart = true, selectionMessage = "" }) {
   const { addItem, openCart } = useCart();
   const router = useRouter();
   const [internalQuantity, setInternalQuantity] = useState(1);
@@ -40,7 +40,7 @@ export default function ProductActions({ product, quantity: controlledQuantity, 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const stock = Number(product?.stock) || 0;
-  const outOfStock = stock <= 0;
+  const outOfStock = stock <= 0 || !canAddToCart;
   const max = Math.max(1, Math.min(stock || 1, 99));
   const lowStock = lowStockCount(product?.slug || product?._id);
 
@@ -103,7 +103,7 @@ export default function ProductActions({ product, quantity: controlledQuantity, 
           </button>
         </div>
         {outOfStock ? (
-          <span className="text-xs font-medium text-slate-500">Currently unavailable</span>
+          <span className="text-xs font-medium text-slate-500">{selectionMessage || "Currently unavailable"}</span>
         ) : (
           <span className="hidden min-w-0 flex-1 text-[12px] font-bold leading-snug text-amber-600 sm:block sm:text-[13px]">
             <span aria-hidden="true">⚠️</span> Only <span className="text-red-600">{lowStock}</span> left in stock – order soon!

@@ -141,7 +141,7 @@ export default function CheckoutForm({ defaultName = "", defaultEmail = "", defa
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+          items: items.map((item) => ({ productId: item.productId, quantity: item.quantity, variantKey: item.variantKey || "" })),
           shippingAddress: address,
           paymentMethod,
           customerNotes: "",

@@ -11,7 +11,7 @@ const DEALS = [
   { quantity: 3, label: "Save 10%" },
 ];
 
-export default function ProductBuyBox({ product, basePrice, stockStatus, soldCount = 0, priceSlot = null }) {
+export default function ProductBuyBox({ product, basePrice, stockStatus, soldCount = 0, priceSlot = null, canAddToCart = true, selectionMessage = "" }) {
   const [selectedQuantity, setSelectedQuantity] = useState(1);
 
   const stock = Number(product?.stock) || 0;
@@ -144,6 +144,8 @@ export default function ProductBuyBox({ product, basePrice, stockStatus, soldCou
             quantity={selectedQuantity}
             onQuantityChange={setSelectedQuantity}
             unitPrice={unitPrice}
+            canAddToCart={canAddToCart}
+            selectionMessage={selectionMessage}
           />
         </div>
       </div>

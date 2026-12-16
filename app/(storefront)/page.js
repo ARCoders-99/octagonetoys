@@ -10,6 +10,7 @@ import {
   getApprovedReviews,
   getFeaturedProducts,
   getNewArrivals,
+  getProductsForCollectionSection,
   getStorefrontCategories,
 } from "@/lib/server/data";
 
@@ -28,12 +29,24 @@ const AGE_BUCKETS = [
   { value: "6-plus", age: "6+", label: "Big kids", color: "#a855f7" },
 ];
 
+// These collection slugs are the admin-controlled sources for the three
+// homepage product carousels. Each section is hidden when its collection is empty.
+const HOME_COLLECTION_SLUGS = {
+  arrivedToday: "check-what-arrived-today",
+  playHouses: "play-houses-and-tent",
+  funToys: "fun-toys",
+};
+
 export default async function HomePage() {
   let featured = [];
+  // Kept only as the hero fallback when there are no collections with images.
   let arrivals = [];
   let collections = [];
   let categories = [];
   let reviews = [];
+  let arrivedToday = [];
+  let playHouses = [];
+  let funToys = [];
 
   try {
     const result = await Promise.all([
@@ -42,12 +55,18 @@ export default async function HomePage() {
       getActiveCollections({ limit: 8, imageOnly: true }),
       getStorefrontCategories({ limit: 30 }),
       getApprovedReviews(12),
+      getProductsForCollectionSection(HOME_COLLECTION_SLUGS.arrivedToday),
+      getProductsForCollectionSection(HOME_COLLECTION_SLUGS.playHouses),
+      getProductsForCollectionSection(HOME_COLLECTION_SLUGS.funToys),
     ]);
     featured = result[0];
     arrivals = result[1];
     collections = result[2];
     categories = result[3];
     reviews = result[4];
+    arrivedToday = result[5];
+    playHouses = result[6];
+    funToys = result[7];
   } catch (error) {
     console.error("Home page data error:", error.message);
   }
@@ -123,8 +142,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* ── New arrivals ────────────────────────────────────────────────── */}
-      {arrivals.length > 0 && (
+      {/* ── Check what arrived today collection ─────────────────────────── */}
+      {arrivedToday.length > 0 && (
         <section className="bg-amber-50/40">
           <div className="mx-auto max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:py-4 lg:px-8 lg:py-6">
             <div className="text-center">
@@ -141,11 +160,11 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <NewArrivalsCarousel products={arrivals} />
+            <NewArrivalsCarousel products={arrivedToday} />
 
             <div className="mt-9 flex justify-center">
               <Link
-                href="/shop?sort=newest"
+                href={`/collections/${HOME_COLLECTION_SLUGS.arrivedToday}`}
                 className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-6 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
               >
                 View all
@@ -156,8 +175,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ── New arrivals (copy) ─────────────────────────────────────────── */}
-      {arrivals.length > 0 && (
+      {/* ── Play houses & tent collection ───────────────────────────────── */}
+      {playHouses.length > 0 && (
         <section className="bg-amber-50/40">
           <div className="mx-auto max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:py-4 lg:px-8 lg:py-6">
             <div className="text-center">
@@ -174,11 +193,11 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <NewArrivalsCarousel products={arrivals} />
+            <NewArrivalsCarousel products={playHouses} />
 
             <div className="mt-9 flex justify-center">
               <Link
-                href="/shop?sort=newest"
+                href={`/collections/${HOME_COLLECTION_SLUGS.playHouses}`}
                 className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-6 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
               >
                 View all
@@ -189,8 +208,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ── New arrivals (copy 2) ───────────────────────────────────────── */}
-      {arrivals.length > 0 && (
+      {/* ── Fun toys collection ─────────────────────────────────────────── */}
+      {funToys.length > 0 && (
         <section className="bg-amber-50/40">
           <div className="mx-auto max-w-[1400px] px-4 pb-3 pt-2 sm:px-6 sm:py-4 lg:px-8 lg:py-6">
             <div className="text-center">
@@ -207,11 +226,11 @@ export default async function HomePage() {
               </p>
             </div>
 
-            <NewArrivalsCarousel products={arrivals} />
+            <NewArrivalsCarousel products={funToys} />
 
             <div className="mt-9 flex justify-center">
               <Link
-                href="/shop?sort=newest"
+                href={`/collections/${HOME_COLLECTION_SLUGS.funToys}`}
                 className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-6 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
               >
                 View all

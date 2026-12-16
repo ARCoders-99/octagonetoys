@@ -11,7 +11,6 @@ import {
   handleApiError,
   slugify,
   isValidObjectId,
-  toInt,
 } from "@/lib/server/api";
 
 export const dynamic = "force-dynamic";
@@ -71,7 +70,6 @@ export const PUT = withAdminAuth(async (req, context) => {
       updates.imagePublicId = String(body.imagePublicId || "").trim();
     }
     if (body.isActive !== undefined) updates.isActive = Boolean(body.isActive);
-    if (body.position !== undefined) updates.position = toInt(body.position, 0);
 
     if (body.collectionId !== undefined) {
       const collectionId = await resolveCollectionId(body.collectionId);
@@ -85,7 +83,7 @@ export const PUT = withAdminAuth(async (req, context) => {
     const category = await Category.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     ).lean();
 
     if (!category) return jsonError("Category not found", 404);
@@ -107,7 +105,7 @@ export const DELETE = withAdminAuth(async (req, context) => {
     const category = await Category.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: { isDeleted: true, isActive: false } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!category) return jsonError("Category not found", 404);

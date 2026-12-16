@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
 import {
   Badge,
@@ -80,7 +81,7 @@ export default function OrdersClient({ initialStatus = "" }) {
 
       <ErrorBanner message={error} onRetry={() => load(filters)} />
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rounded-lg border border-slate-200 bg-white p-4">
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <input
             value={filters.search}
@@ -119,28 +120,28 @@ export default function OrdersClient({ initialStatus = "" }) {
       {loading ? (
         <Spinner label="Loading orders…" />
       ) : orders.length === 0 ? (
-        <EmptyState icon="🧾" title="No orders match these filters" description="Try a different status or search term." />
+        <EmptyState icon="orders" title="No orders match these filters" description="Try a different status or search term." />
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[860px] text-left text-sm">
               <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-400">
                 <tr>
-                  <th className="px-4 py-3 font-bold">Order</th>
-                  <th className="px-4 py-3 font-bold">Customer</th>
-                  <th className="px-4 py-3 font-bold">Placed</th>
-                  <th className="px-4 py-3 font-bold">Items</th>
-                  <th className="px-4 py-3 font-bold">Payment</th>
-                  <th className="px-4 py-3 font-bold">Fulfilment</th>
-                  <th className="px-4 py-3 text-right font-bold">Total</th>
-                  <th className="px-4 py-3 text-right font-bold">Action</th>
+                  <th className="px-4 py-3 font-medium">Order</th>
+                  <th className="px-4 py-3 font-medium">Customer</th>
+                  <th className="px-4 py-3 font-medium">Placed</th>
+                  <th className="px-4 py-3 font-medium">Items</th>
+                  <th className="px-4 py-3 font-medium">Payment</th>
+                  <th className="px-4 py-3 font-medium">Fulfilment</th>
+                  <th className="px-4 py-3 text-right font-medium">Total</th>
+                  <th className="px-4 py-3 text-right font-medium">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.map((order) => (
                   <tr key={order._id} className="border-t border-slate-100">
                     <td className="px-4 py-3">
-                      <Link href={`/admin/orders/${order._id}`} className="font-bold text-ink-900 hover:text-brand-700">
+                      <Link href={`/admin/orders/${order._id}`} className="font-medium text-slate-900 hover:text-slate-700">
                         {order.orderNumber}
                       </Link>
                     </td>
@@ -162,12 +163,13 @@ export default function OrdersClient({ initialStatus = "" }) {
                         {ORDER_STATUS_LABELS[order.status] || order.status}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-right font-bold text-ink-900">
+                    <td className="px-4 py-3 text-right font-medium text-slate-900">
                       {formatPrice(order.totalAmount)}
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link href={`/admin/orders/${order._id}`} className="text-xs font-bold text-brand-700 hover:text-brand-800">
+                      <Link href={`/admin/orders/${order._id}`} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900">
                         Manage
+                        <AdminIcon name="arrowRight" className="h-3.5 w-3.5" />
                       </Link>
                     </td>
                   </tr>

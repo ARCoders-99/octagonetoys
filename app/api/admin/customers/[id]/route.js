@@ -59,7 +59,7 @@ export const PATCH = withAdminAuth(async (req, context) => {
     const customer = await User.findOneAndUpdate(
       { _id: id, role: "customer", isDeleted: false },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     )
       .select("-passwordHash")
       .lean();
@@ -80,7 +80,7 @@ export const DELETE = withAdminAuth(async (req, context) => {
     const customer = await User.findOneAndUpdate(
       { _id: id, role: "customer", isDeleted: false },
       { $set: { isDeleted: true, isActive: false } },
-      { new: true }
+      { returnDocument: "after" }
     ).select("-passwordHash");
 
     if (!customer) return jsonError("Customer not found", 404);

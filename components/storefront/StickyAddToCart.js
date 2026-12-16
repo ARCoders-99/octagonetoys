@@ -19,7 +19,7 @@ function Spinner() {
  * bottom navigation on this page so the main action (Add to cart) is always
  * within reach. Hidden from 640px up, where the inline buttons are visible.
  */
-export default function StickyAddToCart({ product }) {
+export default function StickyAddToCart({ product, canAddToCart = true, selectionMessage = "" }) {
   const { addItem, openCart } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -29,7 +29,7 @@ export default function StickyAddToCart({ product }) {
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const stock = Number(product?.stock) || 0;
-  const outOfStock = stock <= 0;
+  const outOfStock = stock <= 0 || !canAddToCart;
   const max = Math.max(1, Math.min(stock || 1, 99));
 
   useEffect(() => {
@@ -110,7 +110,7 @@ export default function StickyAddToCart({ product }) {
           ) : (
             <>
               <CartIcon className="h-4 w-4" />
-              {outOfStock ? "Sold out" : added ? "Added ✓" : "Add to cart"}
+              {outOfStock ? (selectionMessage || "Sold out") : added ? "Added ✓" : "Add to cart"}
             </>
           )}
         </button>

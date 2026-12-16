@@ -105,7 +105,7 @@ export async function POST(request) {
           $or: [{ usageLimit: null }, { $expr: { $lt: ["$usedCount", "$usageLimit"] } }],
         },
         { $inc: { usedCount: 1 } },
-        { new: true }
+        { returnDocument: "after" }
       );
 
       if (!reserved) {
@@ -115,17 +115,33 @@ export async function POST(request) {
     }
 
     // Reserve stock atomically. If any item fails, the catch block rolls back.
-    for (const { id, quantity } of cart.items) {
-      const updated = await Product.findOneAndUpdate(
-        {
-          _id: id,
-          isActive: true,
-          isDeleted: false,
-          stock: { $gte: quantity },
-        },
-        { $inc: { stock: -quantity, soldCount: quantity } },
-        { new: true }
-      );
+    for (const { id, quantity, variantKey } of cart.items) {
+      const product = productMap.get(id);
+      const isVariant = Boolean(product?.hasVariants && variantKey);
+
+      const updated = isVariant
+        ? await Product.findOneAndUpdate(
+            {
+              _id: id,
+              isActive: true,
+              isDeleted: false,
+              variants: { $elemMatch: { key: variantKey, isActive: { $ne: false }, stock: { $gte: quantity } } },
+            },
+            {
+              $inc: { "variants.$.stock": -quantity, stock: -quantity, soldCount: quantity },
+            },
+            { returnDocument: "after" }
+          )
+        : await Product.findOneAndUpdate(
+            {
+              _id: id,
+              isActive: true,
+              isDeleted: false,
+              stock: { $gte: quantity },
+            },
+            { $inc: { stock: -quantity, soldCount: quantity } },
+            { returnDocument: "after" }
+          );
 
       if (!updated) {
         throw Object.assign(
@@ -133,7 +149,7 @@ export async function POST(request) {
           { status: 409 }
         );
       }
-      decremented.push({ id, quantity });
+      decremented.push({ id, quantity, variantKey: isVariant ? variantKey : "" });
     }
 
     let order = null;
@@ -196,10 +212,17 @@ export async function POST(request) {
   } catch (error) {
     if (!committed) {
       for (const item of decremented) {
-        await Product.updateOne(
-          { _id: item.id },
-          { $inc: { stock: item.quantity, soldCount: -item.quantity } }
-        ).catch(() => {});
+        if (item.variantKey) {
+          await Product.updateOne(
+            { _id: item.id, "variants.key": item.variantKey },
+            { $inc: { "variants.$.stock": item.quantity, stock: item.quantity, soldCount: -item.quantity } }
+          ).catch(() => {});
+        } else {
+          await Product.updateOne(
+            { _id: item.id },
+            { $inc: { stock: item.quantity, soldCount: -item.quantity } }
+          ).catch(() => {});
+        }
       }
       if (reservedDiscountId) {
         await Discount.updateOne(

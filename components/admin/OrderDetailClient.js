@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
 import {
   Badge,
@@ -131,28 +132,32 @@ export default function OrderDetailClient({ orderId }) {
     <form onSubmit={save} className="space-y-6">
       <PageHeader title={`Order ${order.orderNumber}`} description={`Placed ${formatDateTime(order.createdAt)}`}>
         <Link href="/admin/orders" className={buttonSecondary}>
-          ← All orders
+          <AdminIcon name="arrowLeft" className="h-4 w-4" />
+          All orders
         </Link>
         <button type="button" onClick={() => window.print()} className={buttonSecondary}>
+          <AdminIcon name="print" className="h-4 w-4" />
           Print
         </button>
         <button type="submit" disabled={saving} className={buttonPrimary}>
+          <AdminIcon name="check" className="h-4 w-4" />
           {saving ? "Saving…" : "Save changes"}
         </button>
       </PageHeader>
 
       <ErrorBanner message={error} onRetry={() => window.location.reload()} />
       {success && (
-        <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+        <div className="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700">
+          <AdminIcon name="check" className="h-4 w-4 shrink-0 text-slate-500" />
           {success}
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
-          <Card className="p-0">
+          <Card padded={false}>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-              <h2 className="text-lg font-black text-ink-900">Items</h2>
+              <h2 className="text-lg font-semibold text-slate-900">Items</h2>
               <div className="flex items-center gap-2">
                 <Badge tone={statusTone(order.status)}>
                   {ORDER_STATUS_LABELS[order.status] || order.status}
@@ -166,21 +171,23 @@ export default function OrderDetailClient({ orderId }) {
             <div className="divide-y divide-slate-100">
               {order.items.map((item, index) => (
                 <div key={`${item.productId}-${index}`} className="flex items-center gap-4 px-5 py-4">
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md bg-slate-100">
                     {item.image ? (
                       <Image src={item.image} alt={item.title} fill sizes="64px" className="object-cover" />
                     ) : (
-                      <div className="grid h-full place-items-center text-2xl">🧸</div>
+                      <div className="grid h-full place-items-center text-slate-300">
+                        <AdminIcon name="imageOff" className="h-5 w-5" />
+                      </div>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold text-ink-900">{item.title}</p>
+                    <p className="font-medium text-slate-900">{item.title}</p>
                     <p className="text-xs text-slate-500">
                       {item.sku ? `SKU ${item.sku} · ` : ""}
                       {formatPrice(item.price)} × {item.quantity}
                     </p>
                   </div>
-                  <p className="font-black text-ink-900">
+                  <p className="font-semibold text-slate-900">
                     {formatPrice(item.price * item.quantity)}
                   </p>
                 </div>
@@ -190,21 +197,24 @@ export default function OrderDetailClient({ orderId }) {
             <dl className="space-y-2 border-t border-slate-100 px-5 py-4 text-sm">
               <div className="flex justify-between text-slate-600">
                 <dt>Subtotal</dt>
-                <dd className="font-semibold text-ink-900">{formatPrice(order.subtotal)}</dd>
+                <dd className="font-semibold text-slate-900">{formatPrice(order.subtotal)}</dd>
               </div>
               <div className="flex justify-between text-slate-600">
                 <dt>Shipping</dt>
-                <dd className="font-semibold text-ink-900">
+                <dd className="font-semibold text-slate-900">
                   {order.shippingFee === 0 ? "Free" : formatPrice(order.shippingFee)}
                 </dd>
               </div>
               {order.discountAmount > 0 && (
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-slate-700">
                   <dt>Discount {order.discountCode ? `(${order.discountCode})` : ""}</dt>
-                  <dd className="font-semibold">−{formatPrice(order.discountAmount)}</dd>
+                  <dd className="inline-flex items-center font-medium text-slate-900">
+                    <AdminIcon name="minus" className="mr-1 h-3.5 w-3.5" />
+                    {formatPrice(order.discountAmount)}
+                  </dd>
                 </div>
               )}
-              <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-black text-ink-900">
+              <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-semibold text-slate-900">
                 <dt>Total</dt>
                 <dd>{formatPrice(order.totalAmount)}</dd>
               </div>
@@ -213,9 +223,9 @@ export default function OrderDetailClient({ orderId }) {
 
           <div className="grid gap-6 sm:grid-cols-2">
             <Card>
-              <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">Shipping snapshot</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-900">Shipping snapshot</h2>
               <address className="mt-3 text-sm not-italic leading-6 text-slate-600">
-                <span className="font-bold text-ink-900">{order.shippingAddress.fullName}</span>
+                <span className="font-medium text-slate-900">{order.shippingAddress.fullName}</span>
                 <br />
                 {order.shippingAddress.addressLine1}
                 {order.shippingAddress.addressLine2 ? (
@@ -239,14 +249,15 @@ export default function OrderDetailClient({ orderId }) {
             </Card>
 
             <Card>
-              <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">Customer</h2>
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-900">Customer</h2>
               {customer ? (
                 <div className="mt-3 text-sm text-slate-600">
-                  <p className="font-bold text-ink-900">{customer.name || order.shippingAddress.fullName}</p>
+                  <p className="font-medium text-slate-900">{customer.name || order.shippingAddress.fullName}</p>
                   <p>{customer.email}</p>
                   {customer.phone && <p>{customer.phone}</p>}
-                  <Link href={`/admin/customers?search=${encodeURIComponent(customer.email)}`} className="mt-3 inline-block text-xs font-bold text-brand-700 hover:text-brand-800">
-                    View customer →
+                  <Link href={`/admin/customers?search=${encodeURIComponent(customer.email)}`} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900">
+                    View customer
+                    <AdminIcon name="arrowRight" className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               ) : (
@@ -255,7 +266,7 @@ export default function OrderDetailClient({ orderId }) {
                 </p>
               )}
 
-              <h3 className="mt-4 border-t border-slate-100 pt-4 text-sm font-black uppercase tracking-wide text-ink-900">
+              <h3 className="mt-4 border-t border-slate-100 pt-4 text-sm font-semibold uppercase tracking-wide text-slate-900">
                 Notes
               </h3>
               <p className="mt-2 whitespace-pre-line text-sm text-slate-600">
@@ -267,7 +278,7 @@ export default function OrderDetailClient({ orderId }) {
 
         <div className="space-y-6">
           <Card>
-            <h2 className="text-lg font-black text-ink-900">Fulfilment</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Fulfilment</h2>
 
             <div className="mt-4 space-y-4">
               <label className="block">
@@ -314,6 +325,7 @@ export default function OrderDetailClient({ orderId }) {
               </label>
 
               <button type="submit" disabled={saving} className={`${buttonPrimary} w-full`}>
+                <AdminIcon name="check" className="h-4 w-4" />
                 {saving ? "Saving…" : "Update order"}
               </button>
               <p className="text-[11px] leading-5 text-slate-400">
@@ -324,15 +336,15 @@ export default function OrderDetailClient({ orderId }) {
           </Card>
 
           <Card>
-            <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">Status history</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-900">Status history</h2>
             <ol className="mt-3 space-y-4">
               {history.length === 0 && (
                 <li className="text-sm text-slate-500">No status changes recorded yet.</li>
               )}
               {history.map((entry, index) => (
                 <li key={`${entry.status}-${index}`} className="relative border-l-2 border-slate-200 pl-4">
-                  <span className="absolute -left-[7px] top-1 h-3 w-3 rounded-full bg-brand-500" />
-                  <p className="text-sm font-bold text-ink-900">
+                  <span className="absolute -left-[7px] top-1 h-3 w-3 rounded-full bg-slate-900" />
+                  <p className="text-sm font-medium text-slate-900">
                     {ORDER_STATUS_LABELS[entry.status] || entry.status}
                   </p>
                   <p className="text-xs text-slate-400">{formatDateTime(entry.at)}</p>

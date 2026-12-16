@@ -2,13 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/storefront/ProductCard";
-import ProductGallery from "@/components/storefront/ProductGallery";
-import ProductBuyBox from "@/components/storefront/ProductBuyBox";
+import ProductDetailClient from "@/components/storefront/ProductDetailClient";
 import RecentlyViewed from "@/components/storefront/RecentlyViewed";
 import ReviewForm from "@/components/storefront/ReviewForm";
-import StickyAddToCart from "@/components/storefront/StickyAddToCart";
 import { getProductBySlug, getRelatedProducts } from "@/lib/server/data";
-import { effectivePrice, formatDate, formatPrice, isSaleActive, salePercent, stockLabel } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -42,34 +40,12 @@ function Stars({ rating = 0, size = "text-base" }) {
   );
 }
 
-const TRUST_ITEMS = [
-  { title: "Cash on Delivery", text: "All across Pakistan", emoji: "💵", bg: "bg-emerald-100" },
-  { title: "3–5 Days Delivery", text: "Working days", emoji: "🚚", bg: "bg-blue-100" },
-  { title: "Easy Return & Exchange", text: "If damaged or incorrect", emoji: "🔄", bg: "bg-fuchsia-100" },
-  { title: "100,000+ Happy Parents", text: "Trusted across Pakistan", emoji: "❤️", bg: "bg-orange-100" },
-];
-
 const SHIPPING_AND_RETURNS = [
-  {
-    label: "Dispatch",
-    text: "Orders are packed and dispatched within 1–2 working days.",
-  },
-  {
-    label: "Delivery time",
-    text: "2–4 working days in major cities and 4–7 working days elsewhere in Pakistan.",
-  },
-  {
-    label: "Delivery charges",
-    text: "Free on advance payment (bank transfer, JazzCash or Easypaisa). Cash on delivery adds a flat Rs 250.",
-  },
-  {
-    label: "Returns & exchange",
-    text: "Within 7 days of delivery. Items must be unused and in their original packaging.",
-  },
-  {
-    label: "Refunds",
-    text: "Processed within 5 working days after we inspect the returned item.",
-  },
+  { label: "Dispatch", text: "Orders are packed and dispatched within 1–2 working days." },
+  { label: "Delivery time", text: "2–4 working days in major cities and 4–7 working days elsewhere in Pakistan." },
+  { label: "Delivery charges", text: "Free on advance payment (bank transfer, JazzCash or Easypaisa). Cash on delivery adds a flat Rs 250." },
+  { label: "Returns & exchange", text: "Within 7 days of delivery. Items must be unused and in their original packaging." },
+  { label: "Refunds", text: "Processed within 5 working days after we inspect the returned item." },
 ];
 
 function BulletList({ items, className = "" }) {
@@ -85,11 +61,6 @@ function BulletList({ items, className = "" }) {
   );
 }
 
-/**
- * Product descriptions are free text that mixes an intro paragraph with lines
- * like "- 150+ pieces". Render those dashed lines as a proper bullet list so
- * the content stays tidy on every screen size.
- */
 function DescriptionContent({ text }) {
   const clean = String(text || "").trim();
   if (!clean) return <p>No description available.</p>;
@@ -117,9 +88,9 @@ function DescriptionContent({ text }) {
       flushBullets();
       return;
     }
-    if (/^[-•*]\s+/.test(line)) {
+    if (/^[-–*]\s+/.test(line)) {
       flushParagraph();
-      bullets.push(line.replace(/^[-•*]\s+/, ""));
+      bullets.push(line.replace(/^[-–*]\s+/, ""));
     } else {
       flushBullets();
       paragraph.push(line);
@@ -171,12 +142,6 @@ export default async function ProductDetailPage({ params }) {
   const { product, collections, reviews } = result;
   const related = await getRelatedProducts(product, 4).catch(() => []);
 
-  const sale = isSaleActive(product);
-  const percent = salePercent(product);
-  const price = effectivePrice(product);
-  const savedAmount = Math.max(0, (Number(product.price) || 0) - price);
-  const stock = stockLabel(product.stock, product.lowStockThreshold);
-
   const ratingCount = product.ratingCount || 0;
   const ratingAverage = product.ratingAverage || 0;
   const distribution = [5, 4, 3, 2, 1].map((star) => ({
@@ -186,129 +151,9 @@ export default async function ProductDetailPage({ params }) {
 
   return (
     <div className="product-page mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="grid gap-6 sm:grid-cols-2 lg:gap-12">
-        <div className="flex min-w-0 flex-col">
-          <ProductGallery images={product.images || []} name={product.name} salePercent={percent} />
+      <ProductDetailClient product={product} collections={collections} />
 
-          {/* Tablet + desktop: trust badges stacked one per row, directly under the image */}
-          <div className="mt-6 hidden flex-1 flex-col gap-3 sm:flex lg:gap-2">
-            {TRUST_ITEMS.map((item) => (
-              <div key={item.title} className="flex flex-1 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4 lg:p-2">
-                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl lg:h-9 lg:w-9 lg:text-lg ${item.bg}`} aria-hidden="true">
-                  {item.emoji}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[13px] font-bold leading-tight text-slate-900 sm:text-sm">{item.title}</span>
-                  <span className="mt-0.5 block text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">{item.text}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            {collections.map((collection) => (
-              <Link
-                key={collection._id}
-                href={`/collections/${collection.slug}`}
-                className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800 hover:bg-amber-100"
-              >
-                {collection.name}
-              </Link>
-            ))}
-            {product.isFeatured && (
-              <span className="rounded-full bg-toy-yellow px-3 py-1 text-xs font-bold text-slate-900">
-                Featured
-              </span>
-            )}
-          </div>
-
-          <h1 className="mt-3 text-[22px] font-semibold leading-tight tracking-tight text-ink-900 sm:text-[26px] sm:font-bold lg:text-4xl lg:font-semibold">
-            {product.name}
-          </h1>
-
-          <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 sm:hidden">
-            <p className="text-[18px] font-medium text-ink-900">{formatPrice(price)}</p>
-            {sale && (
-              <>
-                <p className="text-[16px] font-normal text-slate-400 line-through">
-                  {formatPrice(product.price)}
-                </p>
-                <span className="self-center rounded-full bg-toy-purple px-2.5 py-1 text-xs font-bold text-white">
-                  Save {formatPrice(savedAmount)}
-                </span>
-              </>
-            )}
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <Stars rating={ratingAverage} size="text-[18px] font-medium sm:text-base sm:font-normal" />
-            <span className="text-sm text-slate-500">
-              {ratingCount > 0
-                ? `${ratingAverage.toFixed(1)} · ${ratingCount} review${ratingCount === 1 ? "" : "s"}`
-                : "No reviews yet"}
-            </span>
-            {product.sku && (
-              <span className="text-xs font-semibold text-slate-400 max-sm:hidden">SKU: {product.sku}</span>
-            )}
-          </div>
-
-          {product.shortDescription && (
-            <p className="mt-4 text-base leading-7 text-slate-600">{product.shortDescription}</p>
-          )}
-
-          <div className="mt-6">
-            <ProductBuyBox
-              product={{
-                productId: product._id,
-                _id: product._id,
-                slug: product.slug,
-                name: product.name,
-                price,
-                image: product.images?.[0]?.url || "",
-                stock: product.stock,
-              }}
-              basePrice={price}
-              stockStatus={stock}
-              soldCount={product.soldCount}
-              priceSlot={
-                <div className="hidden flex-wrap items-end gap-3 sm:flex">
-                  <p className="text-[28px] font-extrabold text-ink-900 sm:text-2xl sm:font-semibold lg:text-3xl lg:font-bold">{formatPrice(price)}</p>
-                  {sale && (
-                    <>
-                      <p className="text-base font-semibold text-slate-400 line-through sm:text-sm lg:text-base">
-                        {formatPrice(product.price)}
-                      </p>
-                      <span className="rounded-full bg-toy-purple px-2.5 py-1 text-xs font-bold text-white sm:font-medium lg:font-bold">
-                        Save {percent}%
-                      </span>
-                    </>
-                  )}
-                </div>
-              }
-            />
-          </div>
-
-        </div>
-      </div>
-
-      {/* Trust cards + product information accordions */}
       <section className="mt-10 space-y-3 sm:mt-12 sm:space-y-4">
-        <div className="grid grid-cols-2 gap-3 sm:hidden">
-          {TRUST_ITEMS.map((item) => (
-            <div key={item.title} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-4">
-              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl ${item.bg}`} aria-hidden="true">
-                {item.emoji}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[13px] font-bold leading-tight text-slate-900 sm:text-sm">{item.title}</span>
-                <span className="mt-0.5 block text-[11px] font-medium leading-tight text-slate-500 sm:text-xs">{item.text}</span>
-              </span>
-            </div>
-          ))}
-        </div>
-
         <details className="group overflow-hidden rounded-2xl border border-[#e6d9fb] bg-[#f4edff] transition-colors open:border-toy-purple open:bg-toy-purple">
           <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-4 sm:px-5 [&::-webkit-details-marker]:hidden">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-toy-purple shadow-sm group-open:bg-white/15 group-open:text-white">
@@ -375,7 +220,7 @@ export default async function ProductDetailPage({ params }) {
             <div className="flex items-center gap-4">
               <div className="text-center">
                 <p className="text-4xl font-black text-ink-900">
-                  {ratingCount > 0 ? ratingAverage.toFixed(1) : "—"}
+                  {ratingCount > 0 ? ratingAverage.toFixed(1) : "–"}
                 </p>
                 <Stars rating={ratingAverage} />
                 <p className="mt-1 text-xs text-slate-500">
@@ -446,17 +291,6 @@ export default async function ProductDetailPage({ params }) {
 
         <ReviewForm productId={product._id} />
       </section>
-
-      <StickyAddToCart
-        product={{
-          _id: product._id,
-          slug: product.slug,
-          name: product.name,
-          price,
-          image: product.images?.[0]?.url || "",
-          stock: product.stock,
-        }}
-      />
     </div>
   );
 }

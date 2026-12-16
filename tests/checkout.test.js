@@ -72,9 +72,9 @@ test("normalizeCartItems merges duplicate lines and clamps quantities", () => {
   ]);
 
   assert.deepEqual(result.items, [
-    { id: PID, quantity: 5 },
-    { id: PID_2, quantity: 100 }, // 1 + 99
-    { id: "507f1f77bcf86cd799439013", quantity: 3 },
+    { id: PID, quantity: 5, variantKey: "" },
+    { id: PID_2, quantity: 100, variantKey: "" }, // 1 + 99
+    { id: "507f1f77bcf86cd799439013", quantity: 3, variantKey: "" },
   ]);
 });
 

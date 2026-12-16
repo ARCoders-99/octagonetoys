@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
 import {
   Card,
@@ -11,6 +12,7 @@ import {
   Field,
   PageHeader,
   Spinner,
+  buttonDanger,
   buttonPrimary,
   buttonSecondary,
   inputClass,
@@ -24,7 +26,6 @@ const EMPTY_FORM = {
   image: "",
   isActive: true,
   isFeatured: false,
-  position: "0",
 };
 
 function slugify(value = "") {
@@ -55,7 +56,7 @@ export default function CollectionForm({ collectionId = null }) {
 
     const load = async () => {
       try {
-        const productsData = await adminFetch("/api/admin/products?limit=100&sort=name");
+        const productsData = await adminFetch("/api/admin/products?limit=100&sort=name_asc");
         if (!active) return;
         const catalogue = productsData.products || [];
         setProducts(catalogue);
@@ -72,7 +73,6 @@ export default function CollectionForm({ collectionId = null }) {
             image: collection.image || "",
             isActive: collection.isActive !== false,
             isFeatured: Boolean(collection.isFeatured),
-            position: String(collection.position ?? 0),
           });
           setSlugTouched(true);
 
@@ -134,16 +134,6 @@ export default function CollectionForm({ collectionId = null }) {
   const addProduct = (id) => setSelectedIds((current) => [...current, id]);
   const removeProduct = (id) => setSelectedIds((current) => current.filter((item) => item !== id));
 
-  const moveProduct = (index, direction) => {
-    setSelectedIds((current) => {
-      const next = [...current];
-      const target = index + direction;
-      if (target < 0 || target >= next.length) return current;
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
-  };
-
   const uploadImage = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -179,8 +169,7 @@ export default function CollectionForm({ collectionId = null }) {
       image: form.image,
       isActive: form.isActive,
       isFeatured: form.isFeatured,
-      position: Math.round(Number(form.position) || 0),
-      products: selectedIds.map((id, index) => ({ productId: id, position: index })),
+      products: selectedIds.map((id) => ({ productId: id })),
     };
 
     setSaving(true);
@@ -209,9 +198,11 @@ export default function CollectionForm({ collectionId = null }) {
         description="Collections power the storefront navigation and curated landing pages."
       >
         <Link href="/admin/collections" className={buttonSecondary}>
+          <AdminIcon name="close" className="h-4 w-4" />
           Cancel
         </Link>
         <button type="submit" disabled={saving} className={buttonPrimary}>
+          <AdminIcon name="check" className="h-4 w-4" />
           {saving ? "Saving…" : isEdit ? "Save changes" : "Create collection"}
         </button>
       </PageHeader>
@@ -221,7 +212,7 @@ export default function CollectionForm({ collectionId = null }) {
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <Card>
-            <h2 className="text-lg font-black text-ink-900">Details</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Details</h2>
             <div className="mt-4 space-y-4">
               <Field label="Collection name *">
                 <input name="name" value={form.name} onChange={updateName} className={inputClass} placeholder="Building blocks" />
@@ -246,16 +237,18 @@ export default function CollectionForm({ collectionId = null }) {
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-lg font-black text-ink-900">Products in this collection</h2>
-                <p className="text-xs text-slate-500">Drag-free ordering: use the arrows to control display position.</p>
+                <h2 className="text-lg font-semibold text-slate-900">Products in this collection</h2>
+                <p className="text-xs text-slate-500">
+                  Products appear on the storefront in the order saved from Admin → Products.
+                </p>
               </div>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
+              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
                 {selectedIds.length} selected
               </span>
             </div>
 
             {selectedIds.length === 0 ? (
-              <div className="mt-4 rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-400">
+              <div className="mt-4 rounded-md border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-400">
                 No products selected yet. Add products from the catalogue below.
               </div>
             ) : (
@@ -263,19 +256,21 @@ export default function CollectionForm({ collectionId = null }) {
                 {selectedIds.map((id, index) => {
                   const product = productMap.get(id);
                   return (
-                    <li key={id} className="flex items-center gap-3 rounded-xl border border-slate-200 p-2.5">
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-xs font-black text-slate-500">
+                    <li key={id} className="flex items-center gap-3 rounded-md border border-slate-200 p-2.5">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-slate-100 text-xs font-semibold text-slate-500">
                         {index + 1}
                       </span>
                       <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-slate-100">
                         {product?.images?.[0]?.url ? (
                           <Image src={product.images[0].url} alt={product.name} fill sizes="40px" className="object-cover" />
                         ) : (
-                          <div className="grid h-full place-items-center text-sm">🧸</div>
+                          <div className="grid h-full place-items-center text-slate-300">
+                            <AdminIcon name="imageOff" className="h-4 w-4" />
+                          </div>
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold text-ink-900">
+                        <p className="truncate text-sm font-medium text-slate-900">
                           {product?.name || "Product unavailable"}
                         </p>
                         {product && (
@@ -284,17 +279,10 @@ export default function CollectionForm({ collectionId = null }) {
                           </p>
                         )}
                       </div>
-                      <div className="flex gap-1">
-                        <button type="button" onClick={() => moveProduct(index, -1)} disabled={index === 0} className="rounded border border-slate-200 px-2 py-1 text-xs font-bold text-slate-600 disabled:opacity-40">
-                          ↑
-                        </button>
-                        <button type="button" onClick={() => moveProduct(index, 1)} disabled={index === selectedIds.length - 1} className="rounded border border-slate-200 px-2 py-1 text-xs font-bold text-slate-600 disabled:opacity-40">
-                          ↓
-                        </button>
-                        <button type="button" onClick={() => removeProduct(id)} className="rounded border border-rose-200 px-2 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50">
-                          Remove
-                        </button>
-                      </div>
+                      <button type="button" onClick={() => removeProduct(id)} className="inline-flex items-center gap-1.5 rounded border border-slate-300 px-2 py-1 text-xs font-medium text-slate-700 hover:border-slate-900 hover:text-slate-900">
+                        <AdminIcon name="trash" className="h-3.5 w-3.5" />
+                        Remove
+                      </button>
                     </li>
                   );
                 })}
@@ -303,7 +291,7 @@ export default function CollectionForm({ collectionId = null }) {
           </Card>
 
           <Card>
-            <h2 className="text-lg font-black text-ink-900">Add products</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Add products</h2>
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -325,8 +313,9 @@ export default function CollectionForm({ collectionId = null }) {
                   <button
                     type="button"
                     onClick={() => addProduct(String(product._id))}
-                    className="rounded-lg bg-ink-900 px-2.5 py-1 text-xs font-bold text-white hover:bg-ink-800"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-slate-800"
                   >
+                    <AdminIcon name="plus" className="h-3.5 w-3.5" />
                     Add
                   </button>
                 </li>
@@ -337,24 +326,28 @@ export default function CollectionForm({ collectionId = null }) {
 
         <div className="space-y-6">
           <Card>
-            <h2 className="text-lg font-black text-ink-900">Cover image</h2>
-            <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
+            <h2 className="text-lg font-semibold text-slate-900">Cover image</h2>
+            <div className="mt-3 overflow-hidden rounded-md border border-slate-200">
               <div className="relative aspect-[16/9] bg-slate-100">
                 {form.image ? (
                   <Image src={form.image} alt={form.name || "Collection cover"} fill sizes="340px" className="object-cover" />
                 ) : (
-                  <div className="grid h-full place-items-center text-4xl">🗂️</div>
+                  <div className="grid h-full place-items-center text-slate-300">
+                    <AdminIcon name="collections" className="h-8 w-8" />
+                  </div>
                 )}
               </div>
             </div>
 
             <div className="mt-3 flex gap-2">
               <label className={`${buttonSecondary} flex-1 cursor-pointer justify-center`}>
+                <AdminIcon name="upload" className="h-4 w-4" />
                 {uploading ? "Uploading…" : "Upload"}
                 <input type="file" accept="image/*" onChange={uploadImage} className="hidden" disabled={uploading} />
               </label>
               {form.image && (
-                <button type="button" onClick={() => setForm((current) => ({ ...current, image: "" }))} className="rounded-xl border border-rose-200 px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50">
+                <button type="button" onClick={() => setForm((current) => ({ ...current, image: "" }))} className={buttonDanger}>
+                  <AdminIcon name="trash" className="h-4 w-4" />
                   Remove
                 </button>
               )}
@@ -369,29 +362,27 @@ export default function CollectionForm({ collectionId = null }) {
           </Card>
 
           <Card>
-            <h2 className="text-lg font-black text-ink-900">Publishing</h2>
+            <h2 className="text-lg font-semibold text-slate-900">Publishing</h2>
             <div className="mt-4 space-y-3">
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5">
+              <label className="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2.5">
                 <span>
-                  <span className="block text-sm font-bold text-ink-900">Active</span>
+                  <span className="block text-sm font-medium text-slate-900">Active</span>
                   <span className="block text-xs text-slate-500">Visible on the storefront.</span>
                 </span>
-                <input type="checkbox" name="isActive" checked={form.isActive} onChange={update} className="h-4 w-4 rounded text-brand-600" />
+                <input type="checkbox" name="isActive" checked={form.isActive} onChange={update} className="h-4 w-4 rounded text-slate-900" />
               </label>
-              <label className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2.5">
+              <label className="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2.5">
                 <span>
-                  <span className="block text-sm font-bold text-ink-900">Featured</span>
+                  <span className="block text-sm font-medium text-slate-900">Featured</span>
                   <span className="block text-xs text-slate-500">Highlight in home page collections.</span>
                 </span>
-                <input type="checkbox" name="isFeatured" checked={form.isFeatured} onChange={update} className="h-4 w-4 rounded text-brand-600" />
+                <input type="checkbox" name="isFeatured" checked={form.isFeatured} onChange={update} className="h-4 w-4 rounded text-slate-900" />
               </label>
-              <Field label="Navigation order" hint="Lower numbers appear first.">
-                <input name="position" type="number" step="1" value={form.position} onChange={update} className={inputClass} />
-              </Field>
             </div>
           </Card>
 
           <button type="submit" disabled={saving} className={`${buttonPrimary} w-full`}>
+            <AdminIcon name="check" className="h-4 w-4" />
             {saving ? "Saving…" : isEdit ? "Save changes" : "Create collection"}
           </button>
         </div>

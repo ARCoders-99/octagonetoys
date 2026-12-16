@@ -12,7 +12,6 @@ import {
   slugify,
   escapeRegex,
   isValidObjectId,
-  toInt,
 } from "@/lib/server/api";
 
 export const dynamic = "force-dynamic";
@@ -31,13 +30,21 @@ export const GET = withAdminAuth(async (req) => {
 
     const query = { isDeleted: false };
     const search = searchParams.get("search")?.trim();
+    const sort = searchParams.get("sort") || "position";
     if (search) {
       const regex = new RegExp(escapeRegex(search), "i");
       query.$or = [{ name: regex }, { slug: regex }];
     }
 
+    const sortMap = {
+      position: { position: 1, createdAt: 1 },
+      name_asc: { name: 1 },
+      name_desc: { name: -1 },
+      newest: { createdAt: -1 },
+    };
+
     const categories = await Category.find(query)
-      .sort({ position: 1, createdAt: 1 })
+      .sort(sortMap[sort] || sortMap.position)
       .limit(200)
       .populate("collectionId", "name slug")
       .lean();
@@ -71,7 +78,6 @@ export const POST = withAdminAuth(async (req) => {
       image: String(body.image || "").trim(),
       imagePublicId: String(body.imagePublicId || "").trim(),
       collectionId: collectionId ? new mongoose.Types.ObjectId(collectionId) : null,
-      position: toInt(body.position, 0),
       isActive: body.isActive !== false,
     });
 

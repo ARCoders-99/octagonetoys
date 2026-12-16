@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
 import { ANNOUNCEMENT_STYLE_OPTIONS } from "@/lib/constants";
 import {
@@ -185,13 +186,14 @@ export default function SettingsForm() {
 
       <ErrorBanner message={error} />
       {success && (
-        <div className="rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+        <div className="flex items-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700">
+          <AdminIcon name="check" className="h-4 w-4 shrink-0 text-slate-500" />
           {success}
         </div>
       )}
 
-      <Card>
-        <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">
+      <Card className="p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-900">
           Brand &amp; contact
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -226,10 +228,10 @@ export default function SettingsForm() {
         </div>
       </Card>
 
-      <Card>
+      <Card className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-900">
               Storefront announcement
             </h2>
             <p className="mt-1 text-xs text-slate-500">
@@ -238,7 +240,7 @@ export default function SettingsForm() {
             </p>
           </div>
           {announcementSaving && (
-            <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+            <span className="rounded-md bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
               Saving…
             </span>
           )}
@@ -249,8 +251,8 @@ export default function SettingsForm() {
             return (
               <label
                 key={option.value}
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition ${
-                  active ? "border-brand-500 bg-brand-50" : "border-slate-200 hover:border-slate-300"
+                className={`flex cursor-pointer items-start gap-3 rounded-md border px-4 py-3 transition ${
+                  active ? "border-slate-900 bg-slate-50" : "border-slate-200 hover:border-slate-300"
                 } ${announcementSaving || saving ? "opacity-70" : ""}`}
               >
                 <input
@@ -263,9 +265,10 @@ export default function SettingsForm() {
                   className="mt-1 h-4 w-4"
                 />
                 <span>
-                  <span className="block text-sm font-bold text-ink-900">{option.label}</span>
+                  <span className="block text-sm font-medium text-slate-900">{option.label}</span>
                   {active && !announcementSaving && (
-                    <span className="mt-0.5 block text-[11px] font-semibold text-brand-700">
+                    <span className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-slate-700">
+                      <AdminIcon name="check" className="h-3 w-3" />
                       Active on storefront
                     </span>
                   )}
@@ -279,8 +282,8 @@ export default function SettingsForm() {
         </p>
       </Card>
 
-      <Card>
-        <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">Delivery fee</h2>
+      <Card className="p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-900">Delivery fee</h2>
         <p className="mt-1 text-xs text-slate-500">
           Delivery is free when the customer pays in advance (bank transfer, JazzCash, Easypaisa or
           card). Cash on delivery pays this flat fee. Enter the amount in rupees; it is stored as
@@ -302,8 +305,8 @@ export default function SettingsForm() {
         </div>
       </Card>
 
-      <Card>
-        <h2 className="text-sm font-black uppercase tracking-wide text-ink-900">Social profiles</h2>
+      <Card className="p-5">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-900">Social profiles</h2>
         <p className="mt-1 text-xs text-slate-500">
           Leave a field empty to hide that icon in the footer.
         </p>
@@ -324,6 +327,7 @@ export default function SettingsForm() {
 
       <div className="flex justify-end">
         <button type="submit" disabled={saving} className={buttonPrimary}>
+          <AdminIcon name="check" className="h-4 w-4" />
           {saving ? "Saving…" : "Save settings"}
         </button>
       </div>

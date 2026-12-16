@@ -22,7 +22,7 @@ export const PATCH = withCustomerAuth(async (req) => {
     const user = await User.findOneAndUpdate(
       { _id: req.customer.id, isDeleted: false },
       { $set: validated.value },
-      { new: true }
+      { returnDocument: "after" }
     )
       .select("name firstName lastName email phone")
       .lean();

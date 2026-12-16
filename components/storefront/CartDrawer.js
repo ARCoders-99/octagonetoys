@@ -186,7 +186,7 @@ export default function CartDrawer() {
             <ul className="space-y-4">
               {items.map((item) => (
                 <li
-                  key={item.productId}
+                  key={item.lineId || item.productId}
                   className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm"
                 >
                   <Link
@@ -212,7 +212,7 @@ export default function CartDrawer() {
                       </Link>
                       <button
                         type="button"
-                        onClick={() => removeItem(item.productId)}
+                        onClick={() => removeItem(item.lineId || item.productId)}
                         aria-label={`Remove ${item.name}`}
                         className="shrink-0 rounded-full p-1.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
                       >
@@ -220,6 +220,9 @@ export default function CartDrawer() {
                       </button>
                     </div>
 
+                    {item.variantLabel && (
+                      <p className="mt-0.5 text-[11px] font-medium text-slate-500">{item.variantLabel}</p>
+                    )}
                     <p className="mt-0.5 text-xs font-bold text-red-600 max-sm:text-slate-900">
                       {formatPrice(item.price)}
                       <span className="max-sm:hidden"> each</span>
@@ -229,7 +232,7 @@ export default function CartDrawer() {
                       <div className="flex items-center rounded-full border border-slate-200">
                         <button
                           type="button"
-                          onClick={() => updateQuantity(item.productId, item.quantity - 1)}
+                          onClick={() => updateQuantity(item.lineId || item.productId, item.quantity - 1)}
                           aria-label={`Decrease ${item.name} quantity`}
                           className="px-2.5 py-1 text-sm font-bold text-slate-500 transition hover:text-toy-purple"
                         >
@@ -238,7 +241,7 @@ export default function CartDrawer() {
                         <span className="min-w-7 text-center text-xs font-black text-slate-900">{item.quantity}</span>
                         <button
                           type="button"
-                          onClick={() => updateQuantity(item.productId, item.quantity + 1)}
+                          onClick={() => updateQuantity(item.lineId || item.productId, item.quantity + 1)}
                           aria-label={`Increase ${item.name} quantity`}
                           className="px-2.5 py-1 text-sm font-bold text-slate-500 transition hover:text-toy-purple"
                         >

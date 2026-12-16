@@ -72,7 +72,7 @@ export const PUT = withAdminAuth(async (req, context) => {
     const discount = await Discount.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: updates },
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     ).lean();
 
     if (!discount) return jsonError("Discount not found", 404);
@@ -93,7 +93,7 @@ export const DELETE = withAdminAuth(async (req, context) => {
     const discount = await Discount.findOneAndUpdate(
       { _id: id, isDeleted: false },
       { $set: { isDeleted: true, isActive: false } },
-      { new: true }
+      { returnDocument: "after" }
     );
 
     if (!discount) return jsonError("Discount not found", 404);

@@ -44,13 +44,25 @@ export const GET = withAdminAuth(async (req) => {
 
     const query = { isDeleted: false };
     const search = searchParams.get("search")?.trim();
+    const sort = searchParams.get("sort") || "position";
     if (search) {
       const regex = new RegExp(escapeRegex(search), "i");
       query.$or = [{ name: regex }, { slug: regex }];
     }
 
+    const sortMap = {
+      position: { position: 1, createdAt: -1 },
+      name_asc: { name: 1 },
+      name_desc: { name: -1 },
+      newest: { createdAt: -1 },
+    };
+
     const [collections, total] = await Promise.all([
-      Collection.find(query).sort({ position: 1, createdAt: -1 }).skip(skip).limit(limit).lean(),
+      Collection.find(query)
+        .sort(sortMap[sort] || sortMap.position)
+        .skip(skip)
+        .limit(limit)
+        .lean(),
       Collection.countDocuments(query),
     ]);
 
@@ -101,7 +113,6 @@ export const POST = withAdminAuth(async (req) => {
       products,
       isActive: body.isActive !== false,
       isFeatured: body.isFeatured === true,
-      position: toInt(body.position, 0),
       metaTitle: String(body.metaTitle || "").trim(),
       metaDescription: String(body.metaDescription || "").trim(),
     });
