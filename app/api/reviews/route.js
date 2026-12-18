@@ -9,6 +9,7 @@ import { getOptionalAuthPayload } from "@/lib/middleware/auth";
 import { jsonOk, jsonError, handleApiError, isValidObjectId } from "@/lib/server/api";
 import { enforceRateLimit } from "@/lib/server/rateLimit";
 import { uploadImage } from "@/lib/server/cloudinary";
+import { registerMediaAsset } from "@/lib/server/mediaRegistry";
 
 export async function GET(request) {
   try {
@@ -99,6 +100,21 @@ export async function POST(request) {
       const uploaded = await uploadImage(imageFile, "octagonetoys/reviews");
       imageUrl = uploaded.url || "";
       imagePublicId = uploaded.publicId || "";
+      if (imagePublicId) {
+        try {
+          await registerMediaAsset({
+            url: imageUrl,
+            publicId: imagePublicId,
+            resourceType: "image",
+            folder: "octagonetoys/reviews",
+            bytes: uploaded.bytes || imageFile.size || 0,
+            width: uploaded.width || 0,
+            height: uploaded.height || 0,
+          });
+        } catch (registryError) {
+          console.warn("[reviews] media registry failed:", registryError.message);
+        }
+      }
     }
 
     const review = await Review.create({

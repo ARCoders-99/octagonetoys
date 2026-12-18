@@ -325,9 +325,9 @@ export default function ProductsClient() {
                           type="button"
                           onClick={() => toggleField(product, "isFeatured")}
                           disabled={busyId === product._id}
-                          className={`relative h-6 w-11 rounded-full transition ${
+                          className={`relative h-6 w-11 cursor-pointer rounded-full transition ${
                             product.isFeatured ? "bg-slate-900" : "bg-slate-200"
-                          } disabled:opacity-50`}
+                          } disabled:cursor-not-allowed disabled:opacity-50`}
                           aria-label={product.isFeatured ? "Remove featured" : "Mark featured"}
                         >
                           <span
@@ -344,7 +344,7 @@ export default function ProductsClient() {
                             type="button"
                             onClick={() => toggleField(product, "isActive")}
                             disabled={busyId === product._id}
-                            className="inline-flex items-center gap-1.5 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400 disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <AdminIcon
                               name={product.isActive ? "eyeOff" : "eye"}

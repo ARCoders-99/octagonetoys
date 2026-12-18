@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import ProductGallery from "./ProductGallery";
 import ProductBuyBox from "./ProductBuyBox";
 import StickyAddToCart from "./StickyAddToCart";
-import { formatPrice } from "@/lib/format";
+import { comparePrices, formatPrice } from "@/lib/format";
+import { galleryMediaForSelections, imageItemsFromMedia } from "@/lib/productMedia";
 
 function Stars({ rating = 0, size = "text-base" }) {
   const rounded = Math.round(Number(rating) || 0);
@@ -66,18 +67,12 @@ export default function ProductDetailClient({ product, collections = [] }) {
     return variants.find((v) => v.key === key) || null;
   }, [hasVariants, options, selected, variants]);
 
-  const selectedColor = useMemo(() => {
-    const colorOpt = options.find((o) => o.kind === "color");
-    return colorOpt ? selected[colorOpt.name] || "" : "";
-  }, [options, selected]);
-
-  const galleryImages = useMemo(() => {
-    const general = Array.isArray(product?.images) ? product.images : [];
-    if (!selectedColor || !Array.isArray(product?.colorImages)) return general;
-    const entry = product.colorImages.find((c) => c?.color === selectedColor);
-    const specific = Array.isArray(entry?.images) ? entry.images.filter((img) => img?.url) : [];
-    return specific.length > 0 ? specific : general;
-  }, [product, selectedColor]);
+  // Media attached to the selected Color/Size/Custom values is merged into the
+  // ordered gallery, so option changes can show both images and video inline.
+  const galleryMedia = useMemo(
+    () => galleryMediaForSelections(product, selected),
+    [product, selected]
+  );
 
   const baseEffective = product?.salePrice && product.salePrice < product.price ? product.salePrice : product.price;
   const displayPrice = selectedVariant?.price !== null && selectedVariant?.price !== undefined
@@ -94,12 +89,11 @@ export default function ProductDetailClient({ product, collections = [] }) {
       ? { label: `Only ${stock} left`, tone: "warning" }
       : { label: "In stock", tone: "success" };
 
-  const salePercent = product?.salePrice && product.salePrice < product.price
-    ? Math.round(((product.price - product.salePrice) / product.price) * 100)
-    : 0;
-  const sale = salePercent > 0 && (!hasVariants || selectedVariant?.price == null);
-  const comparePrice = sale ? product.price : 0;
-  const savedAmount = sale ? Math.max(0, product.price - displayPrice) : 0;
+  // Compare against the product's regular price whenever the effective price
+  // (sale price or variant override) is lower. This keeps the struck-through
+  // price visible when a customer switches to a cheaper variant.
+  const priceComparison = comparePrices(product?.price, displayPrice);
+  const { isSale: sale, percent: salePercent, comparePrice, savedAmount } = priceComparison;
 
   const optionIsAvailable = (optionName, value) => {
     if (!hasVariants) return true;
@@ -145,7 +139,7 @@ export default function ProductDetailClient({ product, collections = [] }) {
     variantKey: selectedVariant?.key || "",
     variantLabel: selectedVariant ? (selectedVariant.selections || []).map((s) => `${s.name}: ${s.value}`).join(" / ") : "",
     selections: selectedVariant?.selections || [],
-    image: galleryImages?.[0]?.url || product?.images?.[0]?.url || "",
+    image: imageItemsFromMedia(galleryMedia)[0]?.url || product?.images?.[0]?.url || "",
   };
 
   const selectionComplete = !hasVariants || options.every((o) => selected[o.name]);
@@ -155,7 +149,7 @@ export default function ProductDetailClient({ product, collections = [] }) {
     <>
     <div className="grid gap-6 sm:grid-cols-2 lg:gap-12">
       <div className="flex min-w-0 flex-col">
-        <ProductGallery images={galleryImages} name={product.name} salePercent={salePercent} />
+        <ProductGallery media={galleryMedia} name={product.name} salePercent={salePercent} />
 
         <div className="mt-6 hidden flex-1 flex-col gap-3 sm:flex lg:gap-2">
           {TRUST_ITEMS.map((item) => (

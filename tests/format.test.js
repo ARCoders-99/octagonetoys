@@ -6,6 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
+  comparePrices,
   effectivePrice,
   formatPrice,
   initials,
@@ -65,6 +66,27 @@ test("salePercent rounds to the nearest whole percent", () => {
   assert.equal(salePercent({ price: 129900, salePrice: 99900 }), 23);
   assert.equal(salePercent({ price: 100000 }), 0);
   assert.equal(salePercent({ price: 0, salePrice: 0 }), 0);
+});
+
+test("comparePrices shows a cut price for cheaper variants and sale prices", () => {
+  assert.deepEqual(comparePrices(100000, 80000), {
+    isSale: true,
+    percent: 20,
+    comparePrice: 100000,
+    savedAmount: 20000,
+  });
+  assert.deepEqual(comparePrices(100000, 100000), {
+    isSale: false,
+    percent: 0,
+    comparePrice: 0,
+    savedAmount: 0,
+  });
+  assert.deepEqual(comparePrices(100000, 120000), {
+    isSale: false,
+    percent: 0,
+    comparePrice: 0,
+    savedAmount: 0,
+  });
 });
 
 test("stockLabel maps stock levels to labels and tones", () => {

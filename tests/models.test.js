@@ -41,6 +41,52 @@ test("product defaults are storefront-safe", () => {
   assert.equal(product.isDeleted, false);
   assert.equal(product.isFeatured, false);
   assert.deepEqual(product.images, []);
+  assert.deepEqual(product.media, []);
+  assert.deepEqual(product.optionMedia, []);
+});
+
+test("product keeps an ordered image/video gallery in media", () => {
+  const product = makeProduct({
+    images: [{ url: "https://example.com/one.jpg" }],
+    media: [
+      { url: "https://example.com/one.jpg", resourceType: "image" },
+      {
+        url: "https://res.cloudinary.com/demo/video/upload/v1/octagonetoys/product-videos/a.mp4",
+        resourceType: "video",
+        mimeType: "video/mp4",
+      },
+      { url: "https://example.com/two.jpg", resourceType: "image" },
+    ],
+  });
+
+  assert.equal(product.validateSync(), undefined);
+  assert.deepEqual(product.media.map((item) => item.resourceType), ["image", "video", "image"]);
+  assert.equal(product.media[1].mimeType, "video/mp4");
+});
+
+test("product stores media against option values", () => {
+  const product = makeProduct({
+    options: [{ name: "Color", kind: "color", values: [{ label: "Red", color: "#ff0000" }] }],
+    optionMedia: [
+      {
+        optionName: "Color",
+        optionKind: "color",
+        value: "Red",
+        media: [
+          { url: "https://example.com/red.jpg", resourceType: "image" },
+          {
+            url: "https://res.cloudinary.com/demo/video/upload/v1/octagonetoys/product-videos/red.mp4",
+            resourceType: "video",
+            mimeType: "video/mp4",
+          },
+        ],
+      },
+    ],
+  });
+
+  assert.equal(product.validateSync(), undefined);
+  assert.equal(product.optionMedia[0].value, "Red");
+  assert.deepEqual(product.optionMedia[0].media.map((item) => item.resourceType), ["image", "video"]);
 });
 
 test("product slug is lowercased", () => {

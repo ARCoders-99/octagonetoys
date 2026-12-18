@@ -153,6 +153,28 @@ export default function CollectionForm({ collectionId = null }) {
     }
   };
 
+  const releaseMedia = async (media) => {
+    if (!media?.publicId && !String(media?.url || "").startsWith("/uploads/")) return;
+    try {
+      await adminFetch("/api/admin/media/release", {
+        method: "POST",
+        body: JSON.stringify({
+          publicId: media.publicId || "",
+          url: media.url || "",
+          resourceType: "image",
+        }),
+      });
+    } catch (requestError) {
+      setError(`Image was removed, but cleanup failed: ${requestError.message}`);
+    }
+  };
+
+  const removeImage = () => {
+    const removed = { url: form.image };
+    setForm((current) => ({ ...current, image: "" }));
+    if (removed.url) void releaseMedia(removed);
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     setError("");
@@ -346,7 +368,7 @@ export default function CollectionForm({ collectionId = null }) {
                 <input type="file" accept="image/*" onChange={uploadImage} className="hidden" disabled={uploading} />
               </label>
               {form.image && (
-                <button type="button" onClick={() => setForm((current) => ({ ...current, image: "" }))} className={buttonDanger}>
+                <button type="button" onClick={removeImage} className={buttonDanger}>
                   <AdminIcon name="trash" className="h-4 w-4" />
                   Remove
                 </button>

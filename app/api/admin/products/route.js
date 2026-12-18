@@ -18,28 +18,23 @@ import {
 import { syncProductCollections } from "@/lib/server/collections";
 import { normalizeAgeBuckets } from "@/lib/ageBuckets";
 import {
-  normalizeColorImages,
+  colorImagesFromOptionMedia,
+  normalizeOptionMedia,
   normalizeOptions,
   normalizeVariants,
+  optionMediaFromColorImages,
+  optionMediaValidationError,
   getProductStock,
 } from "@/lib/productVariants";
+import {
+  countProductImages,
+  imageItemsFromMedia,
+  normalizeMediaItem,
+  normalizeProductMediaList,
+} from "@/lib/productMedia";
+import { MAX_PRODUCT_IMAGES, MAX_PRODUCT_VIDEOS } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
-
-function normalizeImages(images) {
-  if (!Array.isArray(images)) return [];
-  return images
-    .filter((image) => image && (typeof image === "string" || image.url))
-    .map((image) => {
-      if (typeof image === "string") return { url: image.trim(), alt: "", publicId: "" };
-      return {
-        url: String(image.url || "").trim(),
-        alt: String(image.alt || "").trim(),
-        publicId: String(image.publicId || "").trim(),
-      };
-    })
-    .filter((image) => image.url);
-}
 
 export const GET = withAdminAuth(async (req) => {
   try {
@@ -134,11 +129,36 @@ export const POST = withAdminAuth(async (req) => {
     const options = normalizeOptions(body.options);
     const hasVariants = options.length > 0 && body.hasVariants !== false;
     const normalizedOptions = hasVariants ? options : [];
-    const images = normalizeImages(body.images);
+    // The admin sends one ordered gallery. `images` stays an image-only mirror
+    // so every existing thumbnail/cart/sitemap consumer keeps working.
+    const requestedMedia = body.media ?? body.images;
+    const requestedVideos = (Array.isArray(requestedMedia) ? requestedMedia : [])
+      .map((item) => normalizeMediaItem(item))
+      .filter((item) => item?.resourceType === "video");
+    if (requestedVideos.length > MAX_PRODUCT_VIDEOS) {
+      return jsonError(`A product can have at most ${MAX_PRODUCT_VIDEOS} video`, 400);
+    }
+    const media = normalizeProductMediaList(requestedMedia);
+    if (countProductImages(media) > MAX_PRODUCT_IMAGES) {
+      return jsonError(`A product can have at most ${MAX_PRODUCT_IMAGES} images`, 400);
+    }
+    const images = imageItemsFromMedia(media);
     const variants = hasVariants
       ? normalizeVariants(normalizedOptions, body.variants, { basePrice: price })
       : [];
-    const colorImages = hasVariants ? normalizeColorImages(normalizedOptions, body.colorImages, images) : [];
+
+    const requestedOptionMedia = Array.isArray(body.optionMedia)
+      ? body.optionMedia
+      : optionMediaFromColorImages(normalizedOptions, body.colorImages);
+    const optionMediaError = hasVariants ? optionMediaValidationError(requestedOptionMedia) : "";
+    if (optionMediaError) return jsonError(optionMediaError, 400);
+    const optionMedia = hasVariants
+      ? normalizeOptionMedia(normalizedOptions, requestedOptionMedia)
+      : [];
+    // Older consumers still read colorImages for order snapshots.
+    const colorImages = hasVariants
+      ? colorImagesFromOptionMedia(normalizedOptions, optionMedia)
+      : [];
     const stock = hasVariants ? getProductStock({ hasVariants: true, variants }) : Math.max(0, toInt(body.stock, 0));
 
     if (hasVariants && variants.filter((v) => v.isActive).length === 0) {
@@ -156,9 +176,11 @@ export const POST = withAdminAuth(async (req) => {
       saleStart: body.saleStart ? new Date(body.saleStart) : null,
       saleEnd: body.saleEnd ? new Date(body.saleEnd) : null,
       images,
+      media,
       options: normalizedOptions,
       variants,
       colorImages,
+      optionMedia,
       hasVariants,
       stock,
       lowStockThreshold: Math.max(0, toInt(body.lowStockThreshold, 5)),

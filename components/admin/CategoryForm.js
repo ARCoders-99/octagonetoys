@@ -122,6 +122,28 @@ export default function CategoryForm({ categoryId = null }) {
     }
   };
 
+  const releaseMedia = async (media) => {
+    if (!media?.publicId && !String(media?.url || "").startsWith("/uploads/")) return;
+    try {
+      await adminFetch("/api/admin/media/release", {
+        method: "POST",
+        body: JSON.stringify({
+          publicId: media.publicId || "",
+          url: media.url || "",
+          resourceType: "image",
+        }),
+      });
+    } catch (requestError) {
+      setError(`Image was removed, but cleanup failed: ${requestError.message}`);
+    }
+  };
+
+  const removeImage = () => {
+    const removed = { url: form.image, publicId: form.imagePublicId };
+    setForm((current) => ({ ...current, image: "", imagePublicId: "" }));
+    if (removed.url || removed.publicId) void releaseMedia(removed);
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     setError("");
@@ -276,7 +298,7 @@ export default function CategoryForm({ categoryId = null }) {
               {form.image && (
                 <button
                   type="button"
-                  onClick={() => setForm((current) => ({ ...current, image: "", imagePublicId: "" }))}
+                  onClick={removeImage}
                   className={buttonDanger}
                 >
                   <AdminIcon name="trash" className="h-4 w-4" />

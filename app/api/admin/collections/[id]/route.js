@@ -14,6 +14,8 @@ import {
   toInt,
 } from "@/lib/server/api";
 import { syncCollectionProducts } from "@/lib/server/collections";
+import { diffMedia, mediaFromCollection } from "@/lib/productMedia";
+import { cleanupRemovedMedia } from "@/lib/server/mediaCleanup";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +75,9 @@ export const PUT = withAdminAuth(async (req, context) => {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") return jsonError("Invalid update payload", 400);
 
+    const existing = await Collection.findOne({ _id: id, isDeleted: false }).lean();
+    if (!existing) return jsonError("Collection not found", 404);
+
     const updates = {};
 
     if (body.name !== undefined) {
@@ -110,6 +115,18 @@ export const PUT = withAdminAuth(async (req, context) => {
 
     if (productIds) {
       await syncCollectionProducts(id, productIds);
+    }
+
+    const removedMedia = diffMedia(
+      mediaFromCollection(existing),
+      mediaFromCollection(collection)
+    );
+    if (removedMedia.length) {
+      try {
+        await cleanupRemovedMedia(removedMedia);
+      } catch (cleanupError) {
+        console.warn("[collections] media cleanup failed:", cleanupError.message);
+      }
     }
 
     return jsonOk({ collection });

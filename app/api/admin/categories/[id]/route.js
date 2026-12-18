@@ -12,6 +12,8 @@ import {
   slugify,
   isValidObjectId,
 } from "@/lib/server/api";
+import { diffMedia, mediaFromCategory } from "@/lib/productMedia";
+import { cleanupRemovedMedia } from "@/lib/server/mediaCleanup";
 
 export const dynamic = "force-dynamic";
 
@@ -54,6 +56,9 @@ export const PUT = withAdminAuth(async (req, context) => {
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") return jsonError("Invalid update payload", 400);
 
+    const existing = await Category.findOne({ _id: id, isDeleted: false }).lean();
+    if (!existing) return jsonError("Category not found", 404);
+
     const updates = {};
 
     if (body.name !== undefined) {
@@ -87,6 +92,18 @@ export const PUT = withAdminAuth(async (req, context) => {
     ).lean();
 
     if (!category) return jsonError("Category not found", 404);
+
+    const removedMedia = diffMedia(
+      mediaFromCategory(existing),
+      mediaFromCategory(category)
+    );
+    if (removedMedia.length) {
+      try {
+        await cleanupRemovedMedia(removedMedia);
+      } catch (cleanupError) {
+        console.warn("[categories] media cleanup failed:", cleanupError.message);
+      }
+    }
 
     return jsonOk({ category });
   } catch (error) {

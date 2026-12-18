@@ -6,6 +6,8 @@ import Review from "@/lib/models/Review";
 import { withAdminAuth } from "@/lib/middleware/withAdminAuth";
 import { jsonOk, jsonError, handleApiError, isValidObjectId } from "@/lib/server/api";
 import { recalculateProductRating } from "@/lib/server/rating";
+import { mediaFromReview } from "@/lib/productMedia";
+import { cleanupRemovedMedia } from "@/lib/server/mediaCleanup";
 
 export const dynamic = "force-dynamic";
 
@@ -59,15 +61,31 @@ export const DELETE = withAdminAuth(async (req, context) => {
     const id = await resolveId(context);
     if (!id) return jsonError("Invalid review ID", 400);
 
-    const review = await Review.findOneAndUpdate(
-      { _id: id, isDeleted: false },
-      { $set: { isDeleted: true, isApproved: false } },
-      { returnDocument: "after" }
-    ).lean();
-
+    const review = await Review.findOne({ _id: id, isDeleted: false }).lean();
     if (!review) return jsonError("Review not found", 404);
 
+    await Review.updateOne(
+      { _id: id, isDeleted: false },
+      {
+        $set: {
+          isDeleted: true,
+          isApproved: false,
+          imageUrl: "",
+          imagePublicId: "",
+        },
+      }
+    );
+
     await recalculateProductRating(review.productId);
+
+    const removedMedia = mediaFromReview(review);
+    if (removedMedia.length) {
+      try {
+        await cleanupRemovedMedia(removedMedia);
+      } catch (cleanupError) {
+        console.warn("[reviews] media cleanup failed:", cleanupError.message);
+      }
+    }
 
     return jsonOk({ message: "Review deleted" });
   } catch (error) {
