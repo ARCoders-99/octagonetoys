@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import {
   Badge,
   EmptyState,
@@ -17,6 +18,7 @@ import {
 import { formatPrice } from "@/lib/format";
 
 export default function InventoryClient() {
+  const toast = useAdminToast();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -69,7 +71,15 @@ export default function InventoryClient() {
   };
 
   const saveStock = async (product) => {
-    const value = Math.max(0, Math.round(Number(drafts[product._id]) || 0));
+    const raw = drafts[product._id];
+    const value = Math.round(Number(raw));
+    if (!Number.isFinite(value) || value < 0) {
+      const message = "Stock must be a whole number 0 or greater.";
+      setError(message);
+      toast.error(message);
+      return;
+    }
+
     setBusyId(product._id);
     setError("");
     setSuccess("");
@@ -81,10 +91,14 @@ export default function InventoryClient() {
       setProducts((current) =>
         current.map((item) => (item._id === product._id ? { ...item, ...data.product } : item))
       );
-      setSuccess(`Stock updated for “${product.name}”.`);
+      const message = `Stock updated for “${product.name}”.`;
+      setSuccess(message);
+      toast.success(message);
       window.setTimeout(() => setSuccess(""), 2500);
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not update stock.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }

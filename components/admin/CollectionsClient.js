@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import SortMenu from "@/components/admin/SortMenu";
 import { useDragReorder } from "@/components/admin/useDragReorder";
 import {
@@ -27,6 +28,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function CollectionsClient() {
+  const toast = useAdminToast();
   const [collections, setCollections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -82,8 +84,11 @@ export default function CollectionsClient() {
         body: JSON.stringify({ ids: collections.map((collection) => collection._id), start: 0 }),
       });
       setOrderDirty(false);
+      toast.success("Collection order saved.");
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not save collection order.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSavingOrder(false);
     }
@@ -102,8 +107,12 @@ export default function CollectionsClient() {
           item._id === collection._id ? { ...item, ...data.collection } : item
         )
       );
+      const labels = { isActive: "Collection visibility", isFeatured: "Featured status" };
+      toast.success(`${labels[field] || "Collection"} updated.`);
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not update collection.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
@@ -120,8 +129,11 @@ export default function CollectionsClient() {
       await adminFetch(`/api/admin/collections/${collection._id}`, { method: "DELETE" });
       setCollections((current) => current.filter((item) => item._id !== collection._id));
       setOrderDirty(true);
+      toast.success("Collection deleted.");
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not delete collection.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }

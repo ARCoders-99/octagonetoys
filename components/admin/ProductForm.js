@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import {
   Card,
   ErrorBanner,
@@ -209,6 +210,7 @@ function toDateInput(value) {
 export default function ProductForm({ productId = null }) {
   const isEdit = Boolean(productId);
   const router = useRouter();
+  const toast = useAdminToast();
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [slugTouched, setSlugTouched] = useState(false);
@@ -543,7 +545,9 @@ export default function ProductForm({ productId = null }) {
     const entry = findOptionMediaEntry(form.optionMedia, option, value);
     const existingCount = countProductImages(entry?.media || []);
     if (files.length + existingCount > MAX_PRODUCT_IMAGES) {
-      setError(`Each option value can have at most ${MAX_PRODUCT_IMAGES} images.`);
+      const message = `Each option value can have at most ${MAX_PRODUCT_IMAGES} images.`;
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -562,7 +566,9 @@ export default function ProductForm({ productId = null }) {
         ]),
       }));
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not upload option images.";
+      setError(message);
+      toast.error(message);
     } finally {
       setUploading(false);
     }
@@ -597,7 +603,9 @@ export default function ProductForm({ productId = null }) {
     if (!files.length) return;
 
     if (files.length + countProductImages(form.media) > MAX_PRODUCT_IMAGES) {
-      setError(`A product can have at most ${MAX_PRODUCT_IMAGES} images.`);
+      const message = `A product can have at most ${MAX_PRODUCT_IMAGES} images.`;
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -613,7 +621,9 @@ export default function ProductForm({ productId = null }) {
         media: [...current.media, ...images],
       }));
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not upload images.";
+      setError(message);
+      toast.error(message);
     } finally {
       setUploading(false);
     }
@@ -708,7 +718,9 @@ export default function ProductForm({ productId = null }) {
     const replacing =
       Number.isInteger(replaceIndex) && form.media[replaceIndex]?.resourceType === "video";
     if (!replacing && countProductVideos(form.media) >= MAX_PRODUCT_VIDEOS) {
-      setError(`A product can have at most ${MAX_PRODUCT_VIDEOS} video.`);
+      const message = `A product can have at most ${MAX_PRODUCT_VIDEOS} video.`;
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -727,7 +739,9 @@ export default function ProductForm({ productId = null }) {
       });
       if (replaced) void releaseMedia(replaced);
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not upload video.";
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -741,7 +755,9 @@ export default function ProductForm({ productId = null }) {
     const replacing =
       Number.isInteger(replaceIndex) && media[replaceIndex]?.resourceType === "video";
     if (!replacing && countProductVideos(media) >= MAX_PRODUCT_VIDEOS) {
-      setError(`Each option value can have at most ${MAX_PRODUCT_VIDEOS} video.`);
+      const message = `Each option value can have at most ${MAX_PRODUCT_VIDEOS} video.`;
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -763,7 +779,9 @@ export default function ProductForm({ productId = null }) {
       }));
       if (replaced) void releaseMedia(replaced);
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not upload option video.";
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -771,7 +789,9 @@ export default function ProductForm({ productId = null }) {
     const url = imageUrl.trim();
     if (!url) return;
     if (countProductImages(form.media) >= MAX_PRODUCT_IMAGES) {
-      setError(`A product can have at most ${MAX_PRODUCT_IMAGES} images.`);
+      const message = `A product can have at most ${MAX_PRODUCT_IMAGES} images.`;
+      setError(message);
+      toast.error(message);
       return;
     }
     setForm((current) => ({
@@ -812,15 +832,19 @@ export default function ProductForm({ productId = null }) {
   const submit = async (event) => {
     event.preventDefault();
     setError("");
+    const fail = (message) => {
+      setError(message);
+      toast.error(message);
+    };
 
     if (!form.name.trim()) {
-      setError("Product name is required.");
+      fail("Product name is required.");
       return;
     }
 
     const price = Number(form.priceRupees);
     if (!Number.isFinite(price) || price < 0) {
-      setError("Enter a valid regular price.");
+      fail("Enter a valid regular price.");
       return;
     }
 
@@ -828,11 +852,11 @@ export default function ProductForm({ productId = null }) {
     if (form.salePriceRupees !== "") {
       const parsed = Number(form.salePriceRupees);
       if (!Number.isFinite(parsed) || parsed < 0) {
-        setError("Enter a valid sale price or leave it blank.");
+        fail("Enter a valid sale price or leave it blank.");
         return;
       }
       if (parsed >= price) {
-        setError("Sale price must be lower than the regular price.");
+        fail("Sale price must be lower than the regular price.");
         return;
       }
       salePrice = Math.round(parsed * 100);
@@ -840,17 +864,17 @@ export default function ProductForm({ productId = null }) {
 
     const ageBuckets = normalizeAgeBuckets(form.ageBuckets);
     if (ageBuckets.length === 0) {
-      setError("Select at least one age group.");
+      fail("Select at least one age group.");
       return;
     }
 
     if (countProductVideos(form.media) > MAX_PRODUCT_VIDEOS) {
-      setError(`A product can have at most ${MAX_PRODUCT_VIDEOS} video.`);
+      fail(`A product can have at most ${MAX_PRODUCT_VIDEOS} video.`);
       return;
     }
     const media = normalizeProductMediaList(form.media);
     if (countProductImages(media) > MAX_PRODUCT_IMAGES) {
-      setError(`A product can have at most ${MAX_PRODUCT_IMAGES} images.`);
+      fail(`A product can have at most ${MAX_PRODUCT_IMAGES} images.`);
       return;
     }
 
@@ -868,7 +892,7 @@ export default function ProductForm({ productId = null }) {
       : [];
 
     if (form.hasVariants && enabledOptions.length === 0) {
-      setError("Add at least one option (Color, Size, or Custom) with values, or turn off variants.");
+      fail("Add at least one option (Color, Size, or Custom) with values, or turn off variants.");
       return;
     }
 
@@ -884,7 +908,7 @@ export default function ProductForm({ productId = null }) {
       : [];
 
     if (form.hasVariants && variants.filter((v) => v.isActive).length === 0) {
-      setError("Generate variants and keep at least one variant active.");
+      fail("Generate variants and keep at least one variant active.");
       return;
     }
 
@@ -895,7 +919,7 @@ export default function ProductForm({ productId = null }) {
       ));
     const optionMediaError = form.hasVariants ? optionMediaValidationError(requestedOptionMedia) : "";
     if (optionMediaError) {
-      setError(optionMediaError);
+      fail(optionMediaError);
       return;
     }
     const optionMedia = form.hasVariants
@@ -939,10 +963,13 @@ export default function ProductForm({ productId = null }) {
         method: isEdit ? "PUT" : "POST",
         body: JSON.stringify(payload),
       });
+      toast.success(isEdit ? "Product updated successfully." : "Product created successfully.");
       router.push("/admin/products");
       router.refresh();
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not save product.";
+      setError(message);
+      toast.error(message);
       setSaving(false);
     }
   };

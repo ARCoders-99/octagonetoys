@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import {
   Badge,
   Card,
@@ -38,6 +39,7 @@ function toDateInput(value) {
 }
 
 export default function DiscountsClient() {
+  const toast = useAdminToast();
   const [discounts, setDiscounts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -105,17 +107,23 @@ export default function DiscountsClient() {
     setSuccess("");
 
     if (!form.code.trim()) {
-      setError("Discount code is required.");
+      const message = "Discount code is required.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
     const value = Number(form.discountValue);
     if (!Number.isFinite(value) || value <= 0) {
-      setError("Enter a valid discount value.");
+      const message = "Enter a valid discount value.";
+      setError(message);
+      toast.error(message);
       return;
     }
     if (form.discountType === "percentage" && value > 100) {
-      setError("Percentage discount cannot exceed 100%.");
+      const message = "Percentage discount cannot exceed 100%.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -150,12 +158,16 @@ export default function DiscountsClient() {
         setDiscounts((current) => [data.discount, ...current]);
       }
 
-      setSuccess(editingId ? "Discount updated." : "Discount created.");
+      const message = editingId ? "Discount updated." : "Discount created.";
+      setSuccess(message);
+      toast.success(message);
       setShowForm(false);
       resetForm();
       window.setTimeout(() => setSuccess(""), 3000);
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not save discount.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }
@@ -172,8 +184,11 @@ export default function DiscountsClient() {
       setDiscounts((current) =>
         current.map((item) => (item._id === discount._id ? { ...item, ...data.discount } : item))
       );
+      toast.success(discount.isActive ? "Discount disabled." : "Discount enabled.");
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not update discount.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
@@ -189,8 +204,11 @@ export default function DiscountsClient() {
     try {
       await adminFetch(`/api/admin/discounts/${discount._id}`, { method: "DELETE" });
       setDiscounts((current) => current.filter((item) => item._id !== discount._id));
+      toast.success("Discount deleted.");
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not delete discount.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import {
   Badge,
   EmptyState,
@@ -16,6 +17,7 @@ import {
 import { formatDate, formatPrice, initials } from "@/lib/format";
 
 export default function CustomersClient({ initialSearch = "" }) {
+  const toast = useAdminToast();
   const [customers, setCustomers] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
@@ -56,8 +58,11 @@ export default function CustomersClient({ initialSearch = "" }) {
       setCustomers((current) =>
         current.map((item) => (item._id === customer._id ? { ...item, ...data.customer } : item))
       );
+      toast.success(customer.isActive ? "Customer disabled." : "Customer enabled.");
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not update customer.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
@@ -78,8 +83,11 @@ export default function CustomersClient({ initialSearch = "" }) {
       await adminFetch(`/api/admin/customers/${customer._id}`, { method: "DELETE" });
       setCustomers((current) => current.filter((item) => item._id !== customer._id));
       setPagination((current) => ({ ...current, total: Math.max(0, current.total - 1) }));
+      toast.success("Customer deleted.");
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not delete customer.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }

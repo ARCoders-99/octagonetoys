@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import {
   Badge,
   EmptyState,
@@ -39,6 +40,7 @@ function Stars({ rating }) {
 }
 
 export default function ReviewsClient({ initialApproved = "" }) {
+  const toast = useAdminToast();
   const [reviews, setReviews] = useState([]);
   const [pendingCount, setPendingCount] = useState(0);
   const [approved, setApproved] = useState(initialApproved);
@@ -87,6 +89,7 @@ export default function ReviewsClient({ initialApproved = "" }) {
         }
         await adminFetch(`/api/admin/reviews/${review._id}`, { method: "DELETE" });
         setReviews((current) => current.filter((item) => item._id !== review._id));
+        toast.success("Review deleted.");
       } else {
         const data = await adminFetch(`/api/admin/reviews/${review._id}`, {
           method: "PATCH",
@@ -99,6 +102,7 @@ export default function ReviewsClient({ initialApproved = "" }) {
         } else {
           setReviews((current) => current.filter((item) => item._id !== review._id));
         }
+        toast.success(action === "approve" ? "Review approved." : "Review unapproved.");
       }
 
       setPendingCount((current) =>
@@ -109,7 +113,9 @@ export default function ReviewsClient({ initialApproved = "" }) {
             : current
       );
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not update review.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }

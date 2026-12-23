@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import {
   Card,
   ErrorBanner,
@@ -40,6 +41,7 @@ function slugify(value = "") {
 export default function CollectionForm({ collectionId = null }) {
   const isEdit = Boolean(collectionId);
   const router = useRouter();
+  const toast = useAdminToast();
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [slugTouched, setSlugTouched] = useState(false);
@@ -180,7 +182,9 @@ export default function CollectionForm({ collectionId = null }) {
     setError("");
 
     if (!form.name.trim()) {
-      setError("Collection name is required.");
+      const message = "Collection name is required.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -203,10 +207,13 @@ export default function CollectionForm({ collectionId = null }) {
           body: JSON.stringify(payload),
         }
       );
+      toast.success(isEdit ? "Collection updated successfully." : "Collection created successfully.");
       router.push("/admin/collections");
       router.refresh();
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not save collection.";
+      setError(message);
+      toast.error(message);
       setSaving(false);
     }
   };

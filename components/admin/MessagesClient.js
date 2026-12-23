@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import {
   Badge,
   EmptyState,
@@ -16,6 +17,7 @@ import {
 import { formatDateTime } from "@/lib/format";
 
 export default function MessagesClient() {
+  const toast = useAdminToast();
   const [messages, setMessages] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [unreadCount, setUnreadCount] = useState(0);
@@ -61,6 +63,7 @@ export default function MessagesClient() {
 
   const toggleRead = async (message) => {
     setBusyId(message._id);
+    setError("");
     try {
       const data = await adminFetch(`/api/admin/messages/${message._id}`, {
         method: "PATCH",
@@ -70,8 +73,11 @@ export default function MessagesClient() {
         current.map((item) => (item._id === message._id ? { ...item, ...data.message } : item))
       );
       setUnreadCount((current) => Math.max(0, current + (message.isRead ? 1 : -1)));
+      toast.success(message.isRead ? "Message marked as unread." : "Message marked as read.");
     } catch (requestError) {
-      setError(requestError.message);
+      const messageText = requestError.message || "Could not update message.";
+      setError(messageText);
+      toast.error(messageText);
     } finally {
       setBusyId("");
     }
@@ -80,13 +86,17 @@ export default function MessagesClient() {
   const remove = async (message) => {
     if (!window.confirm(`Delete the message from “${message.name}”?`)) return;
     setBusyId(message._id);
+    setError("");
     try {
       await adminFetch(`/api/admin/messages/${message._id}`, { method: "DELETE" });
       setMessages((current) => current.filter((item) => item._id !== message._id));
       setPagination((current) => ({ ...current, total: Math.max(0, current.total - 1) }));
       if (!message.isRead) setUnreadCount((current) => Math.max(0, current - 1));
+      toast.success("Message deleted.");
     } catch (requestError) {
-      setError(requestError.message);
+      const messageText = requestError.message || "Could not delete message.";
+      setError(messageText);
+      toast.error(messageText);
     } finally {
       setBusyId("");
     }

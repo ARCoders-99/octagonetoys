@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import SortMenu from "@/components/admin/SortMenu";
 import { useDragReorder } from "@/components/admin/useDragReorder";
 import {
@@ -88,6 +89,7 @@ function ConfirmDeleteDialog({ category, busy, onCancel, onConfirm }) {
 
 export default function CategoriesClient() {
   const router = useRouter();
+  const toast = useAdminToast();
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -161,9 +163,12 @@ export default function CategoriesClient() {
         body: JSON.stringify({ ids: categories.map((category) => category._id), start: 0 }),
       });
       setOrderDirty(false);
+      toast.success("Category order saved.");
       router.refresh();
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not save category order.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSavingOrder(false);
     }
@@ -180,8 +185,11 @@ export default function CategoriesClient() {
       setCategories((current) =>
         current.map((item) => (item._id === category._id ? { ...item, ...data.category } : item))
       );
+      toast.success(category.isActive ? "Category hidden." : "Category published.");
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not update category.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
@@ -195,10 +203,13 @@ export default function CategoriesClient() {
     try {
       await adminFetch(`/api/admin/categories/${pendingDelete._id}`, { method: "DELETE" });
       setCategories((current) => current.filter((item) => item._id !== pendingDelete._id));
+      toast.success("Category deleted.");
       setPendingDelete(null);
       setOrderDirty(true);
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not delete category.";
+      setError(message);
+      toast.error(message);
       setPendingDelete(null);
     } finally {
       setBusyId("");

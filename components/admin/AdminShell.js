@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import LogoutButton from "@/components/storefront/LogoutButton";
 import AdminIcon from "@/components/admin/AdminIcon";
+import { ToastProvider } from "@/components/admin/ToastProvider";
 import {
   buttonPrimary,
   buttonSecondary,
@@ -91,52 +92,54 @@ export default function AdminShell({ session, children }) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-slate-200 lg:block">
-        {sidebar}
-      </aside>
+    <ToastProvider>
+      <div className="min-h-screen bg-slate-50">
+        <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 border-r border-slate-200 lg:block">
+          {sidebar}
+        </aside>
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setMobileOpen(false)}
-            className="absolute inset-0 bg-slate-900/40"
-          />
-          <aside className="relative h-full w-60 border-r border-slate-200 bg-white">{sidebar}</aside>
-        </div>
-      )}
-
-      <div className="lg:pl-60">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="rounded-md p-1.5 text-slate-700 hover:bg-slate-100 lg:hidden"
-            aria-label="Open admin menu"
-          >
-            <AdminIcon name="menu" className="h-5 w-5" />
-          </button>
-
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-slate-900" />
-              Store online
-            </span>
-            <span className="hidden truncate text-xs text-slate-500 sm:block">
-              Products, orders and customers
-            </span>
+        {mobileOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={() => setMobileOpen(false)}
+              className="absolute inset-0 bg-slate-900/40"
+            />
+            <aside className="relative h-full w-60 border-r border-slate-200 bg-white">{sidebar}</aside>
           </div>
+        )}
 
-          <Link href="/admin/products/new" className={buttonPrimary}>
-            <AdminIcon name="plus" className="h-4 w-4" />
-            New product
-          </Link>
-        </header>
+        <div className="lg:pl-60">
+          <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="rounded-md p-1.5 text-slate-700 hover:bg-slate-100 lg:hidden"
+              aria-label="Open admin menu"
+            >
+              <AdminIcon name="menu" className="h-5 w-5" />
+            </button>
 
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-slate-900" />
+                Store online
+              </span>
+              <span className="hidden truncate text-xs text-slate-500 sm:block">
+                Products, orders and customers
+              </span>
+            </div>
+
+            <Link href="/admin/products/new" className={buttonPrimary}>
+              <AdminIcon name="plus" className="h-4 w-4" />
+              New product
+            </Link>
+          </header>
+
+          <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        </div>
       </div>
-    </div>
+    </ToastProvider>
   );
 }

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import {
   Card,
   ErrorBanner,
@@ -39,6 +40,7 @@ function slugify(value = "") {
 export default function CategoryForm({ categoryId = null }) {
   const isEdit = Boolean(categoryId);
   const router = useRouter();
+  const toast = useAdminToast();
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [slugTouched, setSlugTouched] = useState(false);
@@ -149,7 +151,9 @@ export default function CategoryForm({ categoryId = null }) {
     setError("");
 
     if (!form.name.trim()) {
-      setError("Category name is required.");
+      const message = "Category name is required.";
+      setError(message);
+      toast.error(message);
       return;
     }
 
@@ -168,10 +172,13 @@ export default function CategoryForm({ categoryId = null }) {
         method: isEdit ? "PUT" : "POST",
         body: JSON.stringify(payload),
       });
+      toast.success(isEdit ? "Category updated successfully." : "Category created successfully.");
       router.push("/admin/categories");
       router.refresh();
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not save category.";
+      setError(message);
+      toast.error(message);
       setSaving(false);
     }
   };

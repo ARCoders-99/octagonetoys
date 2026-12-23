@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import { ANNOUNCEMENT_STYLE_OPTIONS } from "@/lib/constants";
 import {
   Card,
@@ -36,6 +37,7 @@ const rupees = (paisa) => String(Math.round(Number(paisa) || 0) / 100);
 const paisa = (value) => Math.max(0, Math.round((Number(value) || 0) * 100));
 
 export default function SettingsForm() {
+  const toast = useAdminToast();
   const [form, setForm] = useState(EMPTY);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -128,6 +130,7 @@ export default function SettingsForm() {
     });
     applySaved(data.settings || {});
     setSuccess(successMessage);
+    toast.success(successMessage);
     window.setTimeout(() => setSuccess(""), 4000);
     return data.settings;
   };
@@ -151,7 +154,9 @@ export default function SettingsForm() {
       );
     } catch (requestError) {
       setForm((current) => ({ ...current, announcementStyle: previous }));
-      setError(requestError.message);
+      const message = requestError.message || "Could not update announcement style.";
+      setError(message);
+      toast.error(message);
     } finally {
       setAnnouncementSaving(false);
     }
@@ -169,7 +174,9 @@ export default function SettingsForm() {
         "Settings saved. Storefront pages will use the new values on the next request."
       );
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not save settings.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

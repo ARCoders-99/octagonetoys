@@ -63,10 +63,36 @@ export const PUT = withAdminAuth(async (req, context) => {
 
     if (!Object.keys(updates).length) return jsonError("No updatable fields provided", 400);
 
-    if (updates.discountType === "percentage" && updates.discountValue !== undefined) {
-      if (updates.discountValue < 1 || updates.discountValue > 100) {
+    const needsTypeCheck = updates.discountType !== undefined || updates.discountValue !== undefined;
+    let existing = null;
+    if (needsTypeCheck) {
+      existing = await Discount.findOne({ _id: id, isDeleted: false })
+        .select("discountType discountValue")
+        .lean();
+      if (!existing) return jsonError("Discount not found", 404);
+    }
+
+    const effectiveType = updates.discountType ?? existing?.discountType;
+    const effectiveValue = updates.discountValue ?? existing?.discountValue;
+
+    if (effectiveType === "percentage") {
+      if (!Number.isFinite(effectiveValue) || effectiveValue < 1 || effectiveValue > 100) {
         return jsonError("Percentage discount must be between 1 and 100", 400);
       }
+    } else if (effectiveType === "fixed") {
+      if (!Number.isFinite(effectiveValue) || effectiveValue <= 0) {
+        return jsonError("Fixed discount must be greater than 0", 400);
+      }
+    }
+
+    if (updates.startsAt && Number.isNaN(updates.startsAt.getTime())) {
+      return jsonError("Start date is invalid", 400);
+    }
+    if (updates.endsAt && Number.isNaN(updates.endsAt.getTime())) {
+      return jsonError("End date is invalid", 400);
+    }
+    if (updates.startsAt && updates.endsAt && updates.endsAt < updates.startsAt) {
+      return jsonError("End date must be after the start date", 400);
     }
 
     const discount = await Discount.findOneAndUpdate(

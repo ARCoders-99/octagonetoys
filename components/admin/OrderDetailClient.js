@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import {
   Badge,
   Card,
@@ -35,6 +36,7 @@ function statusTone(status) {
 }
 
 export default function OrderDetailClient({ orderId }) {
+  const toast = useAdminToast();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -86,28 +88,45 @@ export default function OrderDetailClient({ orderId }) {
 
   const save = async (event) => {
     event.preventDefault();
-    setSaving(true);
     setError("");
     setSuccess("");
 
+    if (!form.status) {
+      const message = "Order status is required.";
+      setError(message);
+      toast.error(message);
+      return;
+    }
+    if (!form.paymentStatus) {
+      const message = "Payment status is required.";
+      setError(message);
+      toast.error(message);
+      return;
+    }
+
+    setSaving(true);
     try {
       const data = await adminFetch(`/api/admin/orders/${orderId}`, {
         method: "PATCH",
         body: JSON.stringify({
           status: form.status,
           paymentStatus: form.paymentStatus,
-          trackingNumber: form.trackingNumber,
-          carrier: form.carrier,
-          adminNotes: form.adminNotes,
-          statusNote: form.statusNote,
+          trackingNumber: form.trackingNumber.trim(),
+          carrier: form.carrier.trim(),
+          adminNotes: form.adminNotes.trim(),
+          statusNote: form.statusNote.trim(),
         }),
       });
       setOrder(data.order);
       setForm((current) => ({ ...current, statusNote: "" }));
-      setSuccess("Order updated. A status email is sent automatically when email is configured.");
+      const message = "Order updated successfully.";
+      setSuccess(message);
+      toast.success(message);
       window.setTimeout(() => setSuccess(""), 4000);
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not update order.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSaving(false);
     }

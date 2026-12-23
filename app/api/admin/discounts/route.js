@@ -22,10 +22,16 @@ function validateDiscount(body) {
   }
 
   const value = toInt(body.discountValue, NaN);
-  if (!Number.isFinite(value) || value < 0) return "Discount value must be a valid number";
+  if (!Number.isFinite(value) || value <= 0) return "Discount value must be greater than 0";
   if (body.discountType === "percentage" && (value < 1 || value > 100)) {
     return "Percentage discount must be between 1 and 100";
   }
+
+  const startsAt = body.startsAt ? new Date(body.startsAt) : null;
+  const endsAt = body.endsAt ? new Date(body.endsAt) : null;
+  if (startsAt && Number.isNaN(startsAt.getTime())) return "Start date is invalid";
+  if (endsAt && Number.isNaN(endsAt.getTime())) return "End date is invalid";
+  if (startsAt && endsAt && endsAt < startsAt) return "End date must be after the start date";
 
   return null;
 }

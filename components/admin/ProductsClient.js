@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import AdminIcon from "@/components/admin/AdminIcon";
 import { adminFetch } from "@/components/admin/adminFetch";
+import { useAdminToast } from "@/components/admin/ToastProvider";
 import SortMenu from "@/components/admin/SortMenu";
 import { useDragReorder } from "@/components/admin/useDragReorder";
 import {
@@ -30,6 +31,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function ProductsClient() {
+  const toast = useAdminToast();
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0 });
   const [loading, setLoading] = useState(true);
@@ -110,8 +112,11 @@ export default function ProductsClient() {
         }),
       });
       setOrderDirty(false);
+      toast.success("Product order saved.");
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not save product order.";
+      setError(message);
+      toast.error(message);
     } finally {
       setSavingOrder(false);
     }
@@ -128,8 +133,12 @@ export default function ProductsClient() {
       setProducts((current) =>
         current.map((item) => (item._id === product._id ? { ...item, ...data.product } : item))
       );
+      const labels = { isActive: "Product visibility", isFeatured: "Featured status" };
+      toast.success(`${labels[field] || "Product"} updated.`);
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not update product.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
@@ -147,8 +156,11 @@ export default function ProductsClient() {
       setProducts((current) => current.filter((item) => item._id !== product._id));
       setPagination((current) => ({ ...current, total: Math.max(0, current.total - 1) }));
       setOrderDirty(true);
+      toast.success("Product deleted.");
     } catch (requestError) {
-      setError(requestError.message);
+      const message = requestError.message || "Could not delete product.";
+      setError(message);
+      toast.error(message);
     } finally {
       setBusyId("");
     }
