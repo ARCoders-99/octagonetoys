@@ -5,6 +5,7 @@ import CollectionsCarousel from "@/components/storefront/CollectionsCarousel";
 import ReviewsCarousel from "@/components/storefront/ReviewsCarousel";
 import HeroSlider from "@/components/storefront/HeroSlider";
 import WelcomeSection from "@/components/storefront/WelcomeSection";
+import { ARRIVED_TODAY_COLLECTION_SLUG } from "@/lib/constants";
 import {
   getActiveCollections,
   getApprovedReviews,
@@ -32,7 +33,7 @@ const AGE_BUCKETS = [
 // These collection slugs are the admin-controlled sources for the three
 // homepage product carousels. Each section is hidden when its collection is empty.
 const HOME_COLLECTION_SLUGS = {
-  arrivedToday: "check-what-arrived-today",
+  arrivedToday: ARRIVED_TODAY_COLLECTION_SLUG,
   playHouses: "play-houses-and-tent",
   funToys: "fun-toys",
 };
@@ -164,7 +165,7 @@ export default async function HomePage() {
 
             <div className="mt-9 flex justify-center">
               <Link
-                href={`/collections/${HOME_COLLECTION_SLUGS.arrivedToday}`}
+                href="/new-arrivals"
                 className="inline-flex items-center gap-1.5 rounded-full bg-toy-orange px-6 py-3 text-[11px] font-black uppercase tracking-[0.12em] text-white shadow-sm transition hover:bg-toy-orange-deep sm:gap-2 sm:px-7 sm:py-4 sm:text-xs"
               >
                 View all

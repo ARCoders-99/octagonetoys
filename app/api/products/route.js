@@ -10,12 +10,16 @@ export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
 
+    const minPrice = searchParams.get("minPrice") ? Number(searchParams.get("minPrice")) : null;
+    const maxPrice = searchParams.get("maxPrice") ? Number(searchParams.get("maxPrice")) : null;
+
     const result = await getStorefrontProducts({
       q: searchParams.get("q") || "",
       collection: searchParams.get("collection") || "",
       sort: searchParams.get("sort") || "featured",
-      minPrice: searchParams.get("minPrice") ? Number(searchParams.get("minPrice")) : null,
-      maxPrice: searchParams.get("maxPrice") ? Number(searchParams.get("maxPrice")) : null,
+      age: searchParams.get("age") || "",
+      minPrice: Number.isFinite(minPrice) ? Math.round(minPrice * 100) : null,
+      maxPrice: Number.isFinite(maxPrice) ? Math.round(maxPrice * 100) : null,
       inStock: searchParams.get("inStock") === "true",
       featured: searchParams.get("featured") === "true",
       page: Number(searchParams.get("page") || 1),

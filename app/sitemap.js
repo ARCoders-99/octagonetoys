@@ -17,6 +17,7 @@ const BASE_URL = (process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000").r
 const STATIC_ROUTES = [
   { path: "/", changeFrequency: "daily", priority: 1 },
   { path: "/shop", changeFrequency: "daily", priority: 0.9 },
+  { path: "/new-arrivals", changeFrequency: "daily", priority: 0.8 },
   { path: "/collections", changeFrequency: "weekly", priority: 0.8 },
   { path: "/reviews", changeFrequency: "weekly", priority: 0.6 },
   { path: "/about", changeFrequency: "monthly", priority: 0.5 },

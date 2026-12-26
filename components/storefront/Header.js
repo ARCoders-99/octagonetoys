@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/providers/CartProvider";
 import { useSettings } from "@/components/providers/SettingsProvider";
@@ -179,7 +179,7 @@ const MENU_LINKS = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop all toys" },
   { href: "/collections", label: "Collections" },
-  { href: "/shop?sort=newest", label: "New arrivals" },
+  { href: "/new-arrivals", label: "New arrivals" },
   { href: "/cart", label: "Cart" },
 ];
 
@@ -187,7 +187,7 @@ const DESKTOP_LINKS = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop all toys" },
   { href: "/collections", label: "Collections" },
-  { href: "/shop?sort=newest", label: "New arrivals" },
+  { href: "/new-arrivals", label: "New arrivals" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -198,10 +198,19 @@ const AGE_LINKS = [
   { href: "/shop?age=6-plus", label: "6+ years", color: "#a855f7" },
 ];
 
+function isNavLinkActive(href, pathname) {
+  // Collection detail pages keep the Collections nav item active.
+  if (href === "/collections") {
+    return pathname === "/collections" || Boolean(pathname?.startsWith("/collections/"));
+  }
+  return pathname === href;
+}
+
 export default function Header({ collections = [] }) {
   const { count, openCart } = useCart();
   const settings = useSettings();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const menuSearchRef = useRef(null);
@@ -323,14 +332,12 @@ export default function Header({ collections = [] }) {
               className="hidden flex-1 items-center justify-center gap-1 lg:flex"
             >
               {DESKTOP_LINKS.map((link) => {
-                const active =
-                  link.href === "/"
-                    ? pathname === "/"
-                    : !link.href.includes("?") && pathname === link.href;
+                const active = isNavLinkActive(link.href, pathname);
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
+                    aria-current={active ? "page" : undefined}
                     className={`rounded-full px-3.5 py-2 text-[15px] font-bold transition ${
                       active
                         ? "bg-[#f4edff] text-toy-purple"
@@ -555,42 +562,54 @@ export default function Header({ collections = [] }) {
 
           <nav className="flex-1 overflow-y-auto px-5 py-5">
             <ul className="space-y-1">
-              {MENU_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={`block rounded-xl px-3 py-2.5 text-[15px] font-bold transition ${
-                      link.href === "/"
-                        ? "text-toy-purple hover:bg-amber-50 hover:text-toy-orange"
-                        : "text-slate-800 hover:bg-amber-50 hover:text-amber-700"
-                    }`}
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              {MENU_LINKS.map((link) => {
+                const active = isNavLinkActive(link.href, pathname);
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={`block rounded-xl px-3 py-2.5 text-[15px] font-bold transition ${
+                        active
+                          ? "bg-[#f4edff] text-toy-purple"
+                          : "text-slate-800 hover:bg-amber-50 hover:text-amber-700"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
 
             <p className="mt-6 px-3 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
               Shop by age
             </p>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              {AGE_LINKS.map((age) => (
-                <Link
-                  key={age.href}
-                  href={age.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
-                >
-                  <span
-                    className="h-2.5 w-2.5 rounded-full"
-                    style={{ backgroundColor: age.color }}
-                    aria-hidden="true"
-                  />
-                  {age.label}
-                </Link>
-              ))}
+              {AGE_LINKS.map((age) => {
+                const active = pathname === "/shop" && searchParams?.get("age") === age.href.split("age=")[1];
+                return (
+                  <Link
+                    key={age.href}
+                    href={age.href}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition ${
+                      active
+                        ? "border-toy-purple bg-[#f4edff] text-toy-purple"
+                        : "border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+                    }`}
+                  >
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: age.color }}
+                      aria-hidden="true"
+                    />
+                    {age.label}
+                  </Link>
+                );
+              })}
             </div>
 
             {featuredCollections.length > 0 && (
@@ -599,17 +618,25 @@ export default function Header({ collections = [] }) {
                   Collections
                 </p>
                 <ul className="mt-2 space-y-1">
-                  {featuredCollections.map((collection) => (
-                    <li key={collection._id}>
-                      <Link
-                        href={`/collections/${collection.slug}`}
-                        onClick={() => setMobileOpen(false)}
-                        className="block rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
-                      >
-                        {collection.name}
-                      </Link>
-                    </li>
-                  ))}
+                  {featuredCollections.map((collection) => {
+                    const active = pathname === `/collections/${collection.slug}`;
+                    return (
+                      <li key={collection._id}>
+                        <Link
+                          href={`/collections/${collection.slug}`}
+                          onClick={() => setMobileOpen(false)}
+                          aria-current={active ? "page" : undefined}
+                          className={`block rounded-xl px-3 py-2 text-sm font-semibold transition ${
+                            active
+                              ? "bg-[#f4edff] text-toy-purple"
+                              : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                          }`}
+                        >
+                          {collection.name}
+                        </Link>
+                      </li>
+                    );
+                  })}
                 </ul>
               </>
             )}
@@ -723,6 +750,11 @@ export default function Header({ collections = [] }) {
             href="/collections"
             className="flex flex-col items-center gap-1 rounded-2xl px-1 py-1 text-center transition active:scale-95"
             aria-label="Browse collections"
+            aria-current={
+              pathname === "/collections" || pathname?.startsWith("/collections/")
+                ? "page"
+                : undefined
+            }
           >
             <span className="grid h-10 w-10 place-items-center rounded-full bg-toy-purple text-white shadow-sm shadow-purple-300">
               <IconGift className="h-5 w-5" />

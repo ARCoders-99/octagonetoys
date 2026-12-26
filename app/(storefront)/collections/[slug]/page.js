@@ -1,15 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ProductCard from "@/components/storefront/ProductCard";
-import { getCollectionBySlug } from "@/lib/server/data";
+import LiveSearchInput from "@/components/storefront/LiveSearchInput";
+import ShopProductGrid from "@/components/storefront/ShopProductGrid";
+import { getCollectionBySlug, getStorefrontProducts } from "@/lib/server/data";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   try {
-    const result = await getCollectionBySlug(slug);
+    const result = await getCollectionBySlug(slug, { includeProducts: false });
     if (!result) return { title: "Collection not found" };
     return {
       title: result.collection.name,
@@ -22,19 +23,28 @@ export async function generateMetadata({ params }) {
   }
 }
 
-export default async function CollectionDetailPage({ params }) {
+export default async function CollectionDetailPage({ params, searchParams }) {
   const { slug } = await params;
+  const queryParams = (await searchParams) || {};
+  const query = typeof queryParams.q === "string" ? queryParams.q : "";
 
   let result = null;
+  let productResult = { products: [], total: 0, limit: 12 };
   try {
-    result = await getCollectionBySlug(slug);
+    result = await getCollectionBySlug(slug, { includeProducts: false });
+    if (result) {
+      // "featured" sorts by { position: 1, createdAt: -1 }, the same manual
+      // ordering used by Admin → Products for collection pages.
+      productResult = await getStorefrontProducts({ collection: slug, q: query, page: 1, limit: 12 });
+    }
   } catch (error) {
     console.error("Collection detail data error:", error.message);
   }
 
   if (!result) notFound();
 
-  const { collection, products } = result;
+  const { collection } = result;
+  const { products, total } = productResult;
 
   return (
     <div>
@@ -56,13 +66,30 @@ export default async function CollectionDetailPage({ params }) {
               {collection.name}
             </h1>
             {collection.description && (
-              <p className="mt-3 max-w-xl text-sm leading-7 text-slate-600">
+              <p className="mt-3 hidden max-w-xl text-sm leading-7 text-slate-600 lg:block">
                 {collection.description}
               </p>
             )}
             <p className="mt-4 inline-flex rounded-full bg-white px-3.5 py-1.5 text-xs font-black text-amber-700 shadow-sm ring-1 ring-amber-200">
-              {products.length} {products.length === 1 ? "toy" : "toys"} in this collection
+              {total} {total === 1 ? "toy" : "toys"} in this collection
             </p>
+
+            {/* Mobile-only live search within this collection. */}
+            <form
+              method="get"
+              action={`/collections/${collection.slug}`}
+              className="mt-4 lg:hidden"
+            >
+              <label htmlFor="collection-search" className="sr-only">
+                Search in {collection.name}
+              </label>
+              <LiveSearchInput
+                id="collection-search"
+                initialValue={query}
+                basePath={`/collections/${collection.slug}`}
+                placeholder="Search this collection…"
+              />
+            </form>
           </div>
 
           <div className="relative aspect-[16/9] overflow-hidden rounded-[2rem] border-4 border-white bg-amber-100 shadow-xl shadow-amber-100/60">
@@ -83,7 +110,7 @@ export default async function CollectionDetailPage({ params }) {
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        {products.length === 0 ? (
+        {total === 0 ? (
           <div className="rounded-[2rem] border border-dashed border-amber-300 bg-white px-6 py-16 text-center">
             <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-amber-100 text-4xl">
               📦
@@ -98,11 +125,13 @@ export default async function CollectionDetailPage({ params }) {
             </Link>
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {products.map((product, index) => (
-              <ProductCard key={product._id} product={product} priority={index < 4} />
-            ))}
-          </div>
+          <ShopProductGrid
+            initialProducts={products}
+            initialPage={1}
+            total={total}
+            pageSize={productResult.limit || 12}
+            filters={{ collection: slug, q: query }}
+          />
         )}
       </section>
     </div>

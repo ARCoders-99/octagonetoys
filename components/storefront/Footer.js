@@ -35,7 +35,7 @@ const HELP_LINKS = [
 const ABOUT_LINKS = [
   ["About Octagonetoys", "/about"],
   ["Our Collections", "/collections"],
-  ["New Arrivals", "/shop?sort=newest"],
+  ["New Arrivals", "/new-arrivals"],
   ["Shop by Age", "/shop"],
 ];
 
